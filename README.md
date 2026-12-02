@@ -53,7 +53,7 @@ Use `update` for TC changes that do **not** come from `review`. Most common firs
 | Use after the other | Never needed | Never needed after an approved review |
 
 ### `/qase-run xxx` — run the Test plan
-- Finds the plan of PYR-xxx (never creates one) and creates or reuses a Test run **named exactly like the plan**.
+- Finds the plan of PYR-xxx (never creates one) and creates or reuses a Test run **named exactly like the plan**, with the **Milestone** that matches the story's Jira sprint (`…-S05` → the milestone ending `Sprint 5`; asks if none or several match).
 - Runs each case headless, records one **mp4 per case named by its Test Title**, uploads it to `QASE_RUN_VIDEO_FOLDER` (subfolder `PYR-xxx`, earlier videos kept as `(1)`, `(2)` …), and posts the result in Qase with the Drive link in the actual result.
 - After the run it writes each case's result (`PASSED` / `FAILED` / `BLOCKED` / `SKIPPED`) into column K `Test Status` of the ticket's Drive TC sheet, rows matched by Test Title, and updates it again after a re-run.
 - **All passed:** turns on the run's public report link, posts `Test on dev: Passed` + `Test run on Qase: Link <public report>` on the Jira card inside a **Success** info panel and moves it to **Done**.

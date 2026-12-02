@@ -24,7 +24,8 @@ metadata:
 ## Step 2 — Test run
 
 - **Run title = the Test plan title, character for character** (`PYR-783 <ticket name>`).
-- Look for an active run with that title (`GET /run/Pyrite?search=PYR-xxx&status=active`, exact title match). Found → reuse it (continue only cases without a result). Missing → `POST /run/Pyrite` with `{"title": <plan title>, "plan_id": <plan id>}`. Never two runs with the same title open at once.
+- Look for an active run with that title (`GET /run/Pyrite?search=PYR-xxx&status=active`, exact title match). Found → reuse it (continue only cases without a result). Missing → `POST /run/Pyrite` with `{"title": <plan title>, "plan_id": <plan id>, "milestone_id": <id>}`. Never two runs with the same title open at once.
+- **Milestone = the story's sprint.** Read the Jira card's sprint (the active one; several → the latest). Its name ends with `-S<NN>` (e.g. `xxxx xxx-S05`): take the number without leading zeros (`S05` → 5). In Qase project Pyrite find the milestone whose title ends with `Sprint <N>` (e.g. `xxxxxx- Sprint 5`; `GET /milestone/Pyrite?search=Sprint <N>`, match the whole `Sprint <N>`, so `Sprint 5` never matches `Sprint 15`). Create the run with `"milestone_id": <id>` in the same `POST /run/Pyrite`. Card has no sprint, the name has no `S<NN>`, or no / several milestones match → ask once; never create a milestone, never guess. A reused run that has a different or no milestone is reported, not changed, and no second run is made.
 - Verify the run holds the same case count as the plan. Report run id and link `https://app.qase.io/run/Pyrite/{run_id}`.
 - Do not complete or abort the run on your own. Leave it active for review unless the user says to complete it.
 
@@ -98,6 +99,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
 - MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
 - MUST update column K `Test Status` of the Drive TC sheet from the Qase results (Step 3b), only that column, rows matched by Test Title.
+- MUST set the run's milestone to the one matching the story's sprint (`S<NN>` → `Sprint <N>`) when creating it.
 - MUST name the run exactly like the Test plan.
 - MUST name each video exactly like its Test Title; mp4 only.
 - MUST put the Drive mp4 link of the file just uploaded into the actual result (comment) of every case that was run.
@@ -131,7 +133,7 @@ Run id + link, counts (passed / failed / blocked / skipped), failed list with Te
 
 Follow Helix `references/qa-closing-shared.md`, plus:
 
-- [ ] Run title equals plan title; run case count equals plan case count.
+- [ ] Run milestone matches the story's sprint (`S<NN>` → `Sprint <N>`); run title equals plan title; run case count equals plan case count.
 - [ ] Videos are in the Drive subfolder `PYR-xxx` under `QASE_RUN_VIDEO_FOLDER` (one folder, reused if it existed); earlier videos are untouched; new ones are named `<Test Title>`, `(1)`, `(2)` …
 - [ ] Every case run has a result, and the link of its own new file in its actual result.
 - [ ] Column K of the Drive TC sheet equals the final Qase result of every case that ran; nothing else in the sheet changed.
