@@ -79,6 +79,7 @@ Every PYR ticket has a section titled **"ไม่อยู่ใน ticket น�
 
 1. Read that section. Missing section → say so in one line and check scope from the summary and description only.
 2. **Listed items are cut, no questions.** An AC/EC that matches an item in "ไม่อยู่ใน ticket นี้:" gets **no TC**, is **not** asked about and is **not** written in the Remark. Show one FYI line in the HTML gate: `ตัดแล้ว: AC_03 (ของ PYR-xxx)`. If only part of an AC/EC matches, keep the in-scope part and cut the rest.
+2b. **Other cards named in the details are cut too.** Any sentence in the description, AC/EC, business rules or notes that names another card (a `PYR-xxx` other than this ticket, or a link to another Jira card) is treated like an item under "ไม่อยู่ใน ticket นี้:": that behavior belongs to the other card. No TC, no question, not in the Remark. Show one FYI line in the HTML gate: `ตัดแล้ว: <ย่อ> (อ้าง PYR-yyy)`. Cut only the part about the other card; this ticket's own behavior in the same sentence stays. A mention that is only context ("ดูเพิ่ม PYR-yyy", "ต่อจาก PYR-yyy") cuts nothing. `scripts/check_tc.py` fails any drafted TC that names another PYR key.
 3. **Beyond scope (not listed).** An AC/EC that is not in that section but describes behavior, screen or flow that the ticket's summary and description do not cover, or that obviously belongs to another feature, becomes a **question for the PO** (rule 4). It gets no TC until the user says include.
 4. **Every question names its AC/EC.** Each question is one short line that starts with the AC/EC it is about, and quotes the ticket's wording:
    - `AC_03: เกิน scope? <สั้นๆ> — ขอ PO ยืนยันว่าอยู่ในการ์ดนี้ไหม`
@@ -115,20 +116,28 @@ Always. As soon as the ticket's TCs exist in Qase, put them in a Test plan. One 
 - **Glossary:** English-term-first. Use the ticket's own wording (keep English where the ticket writes English: checkbox, badge, dropdown, permission, scope, role, account, login, tab, filter, status). Do not raise glossary-vs-ticket collisions as questions; still show the term table for information.
 - **No Figma / PRD link in the ticket = absent.** Do not ask for them. Record "no Figma / no PRD" in the pre-draft review and Remark. The prototype (see "Ticket review") is still compared with the ticket.
 
-## Thread webhook
-The review thread is created and answered through a **webhook of the QA channel, which is a Forum channel**. A webhook can only post; it cannot read the channel, so the thread is tracked by a link saved on the ticket's row.
-- **URL (secret):** `DISCORD_WEBHOOK_QA` from the environment, else from `~/.claude/channels/discord/.env`. Never print, log, quote or store it anywhere else (not in the Tracking sheet, Jira, Qase, repo or chat). Missing → say in one line `ยังไม่มี DISCORD_WEBHOOK_QA`, and give the thread title and message as ready-to-paste text.
+## QA-executable TCs (no DB access)
+QA cannot read or write the database. Every TC must be one a QA can run end to end with the app and the browser, and it is judged by what the user can observe (test behavior, not implementation).
+- **Steps** use only: UI actions (click, type, select, upload), the address bar, browser DevTools (Network, Application, Console, device toolbar, offline, block request) and test accounts the team already has. Never a DB query, a direct write, a script that seeds data, or "ตรวจใน DB".
+- **Expected Result** is something QA can see: text, state, navigation or count on screen, or a status code / response field in DevTools Network that the ticket names. Never "ข้อมูลถูกบันทึกใน DB": write the visible effect instead (reload, reopen the list, the value is still there).
+- **Errors and rare states** are triggered from the browser (offline, block the request, narrow the window), not from the server side.
+- **Each step names** the account, the click and what to look at, in plain Thai a teammate can follow without asking.
+- **Test Data:** write the value or the kind of account as the ticket says. Never ask the PO for test data or accounts; the team has them.
+- **Only the DB can show it** (job, cron, log, migration, stored value with no screen or Network trace): no TC and no question. FYI line in the gate `ตัดแล้ว: AC_xx (ตรวจ DB ไม่ได้)`, and `AC_xx: ตรวจ DB ไม่ได้ (QA ไม่มีสิทธิ์)` in the Remark of the TC sheet.
+- Before the gate, write the drafted TCs to `PYR-xxx-tc-draft.json` (scratchpad) and run `python3 -I scripts/check_tc.py PYR-xxx <file>`. It enforces ID, Type order, Title, equal numbered counts, no `-`, no special symbol, no DB wording, no other card. Fix every line it prints; show the gate only when it says `clean`. `check_tc.py --selftest` proves it still fails on bad input.
+
+## Discord thread link
+Discord is reached through the browser (see [discord-browser.md](discord-browser.md)); there is no webhook. The review thread is tracked by a link saved on the ticket's row.
 - **Thread link column:** in the tab `Summary` of the Tracking sheet, the column whose header is `Discord Thread` holds the thread link of each ticket's row. No such column → ask once which column to use (propose the first empty column after the last header); never guess.
-- **Thread link format:** `https://discord.com/channels/<guild_id>/<thread_id>`. `<guild_id>` from `GET <webhook url>` (field `guild_id`); `<thread_id>` is the `channel_id` of the `?wait=true` response. Check that both ids are present before saving.
-- HTTP 404 → webhook deleted; 429 → wait `retry_after` and retry once. Say which in a line and stop at that step.
+- **Thread link format:** `https://discord.com/channels/<guild_id>/<thread_id>`, read from the tab URL after the thread is created. Check that both ids are present before saving.
 
 ## Create sign-off
-Runs only from `/tc-pyr xxx` (create), after the user's Approve and after Qase cases, Test plan, Drive sheet and tracking sheet were written. Values come from the `Config` tab of the Tracking sheet: `DISCORD_QA_CHANNEL`, and one entry per QA member: `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE`. Each value is either a ready mention (`<@id>`) or the person's Discord **username**. A plain `@username` typed as text does not ping, so with a username, look the member up through the Discord MCP and use the real mention (`<@id>`) in the message. If the lookup fails or finds more than one match, ask once; never post a plain-text name as if it were a mention. A missing key → ask once, never guess. The thread itself is created through the **QA-channel webhook** (see "Thread webhook"). If a username cannot be resolved because the Discord MCP is not connected, ask once for the `<@id>`. If the webhook is missing or fails, do step 1, then give the thread title and body as ready-to-paste text and say Discord was not reachable. Never use another route.
+Runs only from `/tc-pyr xxx` (create), after the user's Approve and after Qase cases, Test plan, Drive sheet and tracking sheet were written. Values come from the `Config` tab of the Tracking sheet: `DISCORD_QA_CHANNEL`, and one entry per QA member: `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE` (a ready `<@id>` mention, or a Discord username resolved as in discord-browser.md rule 6). A missing key → ask once, never guess. The thread is created through the browser ([discord-browser.md](discord-browser.md)). If the browser is not reachable, do step 1, then give the thread title and body as ready-to-paste text and say Discord was not reachable. Never use another route.
 
 1. **Jira field `TC Status` = `DONE`.** Atlassian MCP `editJiraIssue`, `fields: {"TC Status": {"value": "DONE"}}`. Set only this field: no status change, no comment. Read the card back once and confirm.
-2. **Create a Discord thread in `DISCORD_QA_CHANNEL`** (a Forum post, through the webhook): `POST <DISCORD_WEBHOOK_QA>?wait=true`, `Content-Type: application/json`, body `{"thread_name": "<thread name>", "content": "<first message>", "allowed_mentions": {"users": ["<reviewer id>"]}}`. Then save the thread link (see "Thread webhook") in the `Discord Thread` column of the ticket's row, and show it in the report.
-   - **Thread name** (the `thread_name` field): `PYR-xxx <Jira ticket name>` (the key, one space, the Jira summary exactly as in Jira; trim to Discord's 100-character limit only if it is longer).
-   - **First message** (the `content` field):
+2. **Create a Discord thread in `DISCORD_QA_CHANNEL`** (a Forum post, through the browser: discord-browser.md "Create thread"). Then save the thread link (see "Discord thread link") in the `Discord Thread` column of the ticket's row, and show it in the report.
+   - **Thread name** (the post title): `PYR-xxx <Jira ticket name>` (the key, one space, the Jira summary exactly as in Jira; trim to Discord's 100-character limit only if it is longer).
+   - **First message** (the post body):
 
 ```
 <one mention> need review tc
@@ -138,10 +147,10 @@ TC: [Link](<Drive link of the ticket's TC sheet>)
    - **Reviewer: exactly one person, picked at random** from Samorn, Nipit and Sujaree, **excluding the person who created the TCs** (the person running this skill, identified from the Atlassian user and matched to one of the three; the creator is never tagged). Pick with real randomness (for example `python3 -c "import random,sys; print(random.choice(sys.argv[1:]))" A B`), not by choice. Tag one person only, never two. If the creator cannot be matched to one of the three, ask once who created them.
    - `Link` is the Drive link of the TC sheet inside the ticket's `PYR-xxx` Drive subfolder (the same link stored in the `TC` column of the Summary tab).
    - If the ticket's row already has a thread link in the `Discord Thread` column, do not create a second thread: say so, show the link and skip.
-3. Show the thread name, the chosen reviewer and the exact body in the review gate before posting. Post nothing that was not shown and approved. The reviewer is picked when the gate is built, so the approved text is what gets posted. Never create two threads for one ticket in one run. A webhook cannot see the channel, so a thread created by hand is not known: the user tells you.
+3. Show the thread name, the chosen reviewer and the exact body in the review gate before posting. Post nothing that was not shown and approved. The reviewer is picked when the gate is built, so the approved text is what gets posted. Never create two threads for one ticket in one run. A thread created by hand is not in the `Discord Thread` cell: the user tells you, or the forum list shows it (discord-browser.md rule 8).
 
 ## Question comment
-Runs only from `/tc-pyr xxx` (create), after the Create sign-off, and only if **open questions** for the PO remain. No open questions → skip silently. Uses `DISCORD_QUESTION_CHANNEL`, `PO_MENTIONS` (Discord) and `PO_JIRA_ACCOUNT` (Jira accountId or e-mail of the PO; an e-mail is resolved with `lookupJiraAccountId`) from the `Config` tab (missing → ask once, never guess). If the Discord MCP is not connected, post the Jira comment only if the user said yes, then give the Discord message as ready-to-paste text.
+Runs only from `/tc-pyr xxx` (create), after the Create sign-off, and only if **open questions** for the PO remain. No open questions → skip silently. Uses `DISCORD_QUESTION_CHANNEL`, `PO_MENTIONS` (Discord) and `PO_JIRA_ACCOUNT` (Jira accountId or e-mail of the PO; an e-mail is resolved with `lookupJiraAccountId`) from the `Config` tab (missing → ask once, never guess). The Discord post goes through the browser ([discord-browser.md](discord-browser.md)). If the browser is not reachable, post the Jira comment only if the user said yes, then give the Discord message as ready-to-paste text.
 
 1. Show the exact comment text (below) and the Discord message, then ask once, in Thai: `comment ใน Jira ไหม? (ใช่ / ไม่)`. The answer covers both the Jira comment and the Discord post.
 2. **ไม่** → post nothing. The questions stay in chat for the user to forward.
@@ -154,15 +163,15 @@ Runs only from `/tc-pyr xxx` (create), after the Create sign-off, and only if **
      ```
      Bullet rules: one line per question, one short sentence with only the ask (what is unclear, what the PO must decide). No quoted paragraphs, no background, no option lists. Only the PO is mentioned. No other text, no secrets.
    - Build the comment link from the result: `<Jira site>/browse/PYR-xxx?focusedCommentId=<comment id>`. Open check: the link must contain the new comment id.
-   - Post in `DISCORD_QUESTION_CHANNEL`: `<PO_MENTIONS> มี comment <comment link>` (PO resolved to a real mention as in "Create sign-off").
+   - Post in `DISCORD_QUESTION_CHANNEL`: `<PO_MENTIONS> มี comment <comment link>` (PO mention as in discord-browser.md rule 6).
 4. Post once per run. If the Jira comment fails, do not post to Discord. Stop and say which step failed.
 
 ## Review sign-off
-Runs only from `/tc-pyr xxx review`, after the user's Approve (and after the four-place update when there were fixes). Values come from the `Config` tab of the Tracking sheet: `DISCORD_QA_CHANNEL`. A missing key → ask once, never guess. The `Passed` reply (step 3) goes through the QA-channel webhook (see "Thread webhook"); There is no PO post in this sign-off. If the webhook is missing or fails, give the `Passed` text as ready-to-paste; steps 1 and 2 always run, and say so. Never use another route.
+Runs only from `/tc-pyr xxx review`, after the user's Approve (and after the four-place update when there were fixes). Values come from the `Config` tab of the Tracking sheet: `DISCORD_QA_CHANNEL`. A missing key → ask once, never guess. The `Passed` reply (step 3) goes through the browser ([discord-browser.md](discord-browser.md)). There is no PO post in this sign-off. If the browser is not reachable, give the `Passed` text as ready-to-paste; steps 1 and 2 always run, and say so. Never use another route.
 
 1. **Summary column F.** In the tab `Summary` of the Tracking sheet, find the row whose `Ticket No.` is `PYR-xxx` and set column F ("Review Test case by QA") to `QA-REVIEWED`. Change only that cell. Column G (PO/BA review) stays as it is.
 2. **Jira field `TC Status`.** On the Jira card `PYR-xxx` set the select field **TC Status** to `QA-REVIEWED` (Atlassian MCP `editJiraIssue`, `fields: {"TC Status": {"value": "QA-REVIEWED"}}`; the field accepts TO DO, IN PROGRESS, BLOCKED, DONE, QA-REVIEWED, PO/BA-REVIEWED, NOT REQUIRED). Set only this field. Do not change the card's status, assignee or any other field, and do not post a Jira comment. Read the card back once and confirm the value.
-3. **Reply `Passed` in the existing Discord thread.** Read the thread link from the `Discord Thread` column of the ticket's row in the `Summary` tab; `<thread_id>` is the number after the last `/`. Reply with exactly `Passed`: `POST <DISCORD_WEBHOOK_QA>?thread_id=<thread_id>&wait=true`, body `{"content": "Passed", "allowed_mentions": {"parse": []}}`. Check that the response holds a message `id`. If the cell is empty, do not create a thread: say so and give the text. If HTTP 404 (thread deleted, or the webhook is not of this channel), say so and give the text. An archived thread is reopened by the post; accept that.
+3. **Reply `Passed` in the existing Discord thread** (discord-browser.md "Passed reply"). Read the thread link from the `Discord Thread` column of the ticket's row in the `Summary` tab. Reply with exactly `Passed` and verify the reply is in that thread. If the cell is empty, do not create a thread: say so and give the text. If the thread cannot be opened (deleted, no access), say so and give the text. An archived thread is reopened by the post; accept that.
 4. Show the exact text of (3) in the sign-off gate before posting. Post nothing that was not shown and approved. Never post twice for the same ticket in one run.
 
 ## Review-TC overlay
@@ -172,7 +181,7 @@ Used by `/tc-pyr xxx review` (Helix `tc-review-workflow` with this overlay). Rev
 1. **Prototype (primary for layout and flow).** Open it headless and log in as in "Ticket review". For which screens exist, their order, and which fields, buttons and states are present and where, the prototype wins over the ticket. It is a rough picture for developers.
 2. **Ticket (the only source for wording, and for rules).** Every button name and every other UI text (labels, messages, headings) is judged against the ticket only. Prototype wording is never a reference: a TC that uses the ticket's wording is correct even if the prototype shows other words, and a TC that copies prototype wording the ticket does not state is a finding. Business rules, limits, permissions and server-side or data rules also come from the ticket.
 3. **Figma / PRD**: review against them as usual if the ticket links them; absent = absent, never ask. Where they disagree with the prototype, list it as a mismatch, do not pick a winner.
-4. Scope: a TC for an AC/EC that is listed in "ไม่อยู่ใน ticket นี้:" is a finding (cut it). A TC for a beyond-scope AC/EC without the user's include decision is a finding.
+4. Scope: a TC for an AC/EC that is listed in "ไม่อยู่ใน ticket นี้:", or whose behavior the ticket's details assign to another card (a named `PYR-yyy`), is a finding (cut it). A TC for a beyond-scope AC/EC without the user's include decision is a finding.
 
 ### What to check
 For every TC, walk its Test Steps in the prototype and compare:
@@ -181,6 +190,7 @@ For every TC, walk its Test Steps in the prototype and compare:
 - **Test Data** is something the prototype accepts or rejects as the TC says.
 - **Coverage**: every flow, field, state and message case in the prototype for this ticket has a TC; every in-scope AC/EC has a TC.
 - **Format** (PYR rules above): ID `TC-01`, Type values and order, equal Test Data / Step / Expected counts, no `-`, English terms per ticket, Title starts with "ตรวจสอบ" with no expected result in it, short Precondition and Test Data, plain semi-formal wording with no special characters.
+- **QA-executable**: no step or Expected Result needs the database or a server-side action; every step is a UI / DevTools action and every Expected is visible ("QA-executable TCs"). Run `scripts/check_tc.py` on the TCs as a first pass.
 - **Plan**: the ticket's Qase Test plan exists once, is titled `PYR-xxx <ticket name>`, and holds exactly the ticket's cases; Qase cases, sheet and tracking row match.
 
 ### Findings
@@ -194,6 +204,7 @@ Classify each finding, one line each, with sources quoted:
 | Coverage gap | Prototype or AC/EC behavior has no TC | Add a TC |
 | Not in prototype | TC covers something the prototype does not show | Keep only if the ticket states it as a rule the prototype cannot show; otherwise ask the PO |
 | Cannot verify | The prototype cannot reach that state (e.g. server error) | Not a defect; say it was not checked against the prototype |
+| Not QA-executable | A step or Expected needs the DB or cannot be done by QA with UI / DevTools | Rewrite to a visible check; if only the DB can show it, cut the TC and note it in Remark. Never a PO question |
 | Format / plan | Breaks a rule in "TC format rules" or the plan rules | Fix as the rule says |
 
 **Source label on every question.** Every question to the PO or anyone else (class "Prototype vs ticket", "Not in prototype", "Wording" where the ticket is silent, open scope items, anything else needing an answer) starts with the label of the ticket item it comes from: `AC_03:`, `EC_02:` or `Business Rule:` (name the rule, e.g. `Business Rule: จำกัด 5 ครั้ง`). The label goes first, then the short question; the same text is used in the chat report and the HTML sign-off gate. If the question comes from several items, list each label. If it comes from none of them (e.g. prototype only), write `Prototype:` and name the screen. Never post an unlabelled question.

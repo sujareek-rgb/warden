@@ -49,6 +49,7 @@ Do not file bugs automatically. For failed cases ask once at the end whether to 
 ## Rules
 
 - MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
+- MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
 - MUST name the run exactly like the Test plan.
 - MUST name each video exactly like its Test Title; mp4 only.
 - MUST put the Drive mp4 link into the actual result (comment) of every case that was run.
@@ -57,6 +58,13 @@ Do not file bugs automatically. For failed cases ask once at the end whether to 
 - MUST NOT edit TCs or the plan here. A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
 - No Jira comment from this skill.
 - If the run starts to take long, say how many cases are done / left in one line; do not narrate each step.
+
+## Working principles (pstack)
+
+- **prove-it-works:** a result is recorded only from a run of the real steps, with the video as proof; read the results back once per run (step 3.7).
+- **test-behavior-not-implementation:** judge each step by what the screen or DevTools Network shows against Expected, never by internals.
+- **make-operations-idempotent:** one active run per plan title; a rerun continues only cases without a result.
+- **boundary-discipline:** the token comes from `QASE_API_TOKEN` only and never reaches a video, result or chat.
 
 ## Language
 
