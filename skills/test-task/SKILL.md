@@ -19,6 +19,7 @@ metadata:
 1. Key = `PYR-<number>`. Missing → ask one line `PYR-?`. Non-PYR key → refuse, one line.
 2. Read the Jira card: summary, AC/EC, business rules, other details, assignee, status, comments. Read the prototype (and Figma / PRD only if linked; absent = absent, never ask) as in `tc-pyr` references/pyr.md "Ticket review" if the tc-pyr skill is installed.
 3. Scope check: apply `tc-pyr` references/pyr.md "Scope check" (section "ไม่อยู่ใน ticket นี้:"). AC/EC listed in "ไม่อยู่ใน ticket นี้:" are cut (not planned, no question). AC/EC that exceed the ticket but are not listed are **not planned**; list them as short bullets under the plan table (`ต้องถาม PO`, each starting with its AC/EC) and test them only if the user includes them at Approve.
+3b. Also cut (not planned, no question): items whose behavior the details give to **another card** (a named `PYR-yyy`), and items only the **database** could show (QA has no DB access). Show them as one-line FYI `ตัดแล้ว` bullets under the plan table.
 4. Plan one test per in-scope AC and EC (`AC_01`, `EC_01`, … exactly as the ticket labels them). Anything in business rules or details that adds behavior and has no AC/EC → extra planned rows, marked `extra`.
 
 ## Step 2 — Show the plan, wait for Approve (always)
@@ -78,6 +79,7 @@ Post the comment first, then transition. If either call fails, say which and sto
 ## Rules
 
 - MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
+- MUST plan only checks a QA can do with the UI and DevTools; no DB step.
 - MUST show the plan table and get Approve before any test starts.
 - MUST name videos `AC_xx` / `EC_xx` (`X_xx` for extra), mp4 only.
 - MUST post bullets with mp4 links only; no screenshots or webm.
@@ -86,6 +88,13 @@ Post the comment first, then transition. If either call fails, say which and sto
 - MUST NOT write passwords, tokens or e-mails of reviewers into the comment text, repo or chat. Videos must not show them.
 - MUST NOT file bugs automatically; for Failed, ask once whether to hand it to `create-bug-workflow`.
 - The PYR rule "no Jira comment" belongs to `tc-pyr` (TC prep). Here the Jira comment is the deliverable.
+
+## Working principles (pstack)
+
+- **prove-it-works:** Passed only from a recorded run of the real steps; check once that each mp4 link opens before posting.
+- **test-behavior-not-implementation:** judge by what the user sees; no DB, no API shortcut for the action under test.
+- **never-block-on-the-human:** one plan table and one Approve; no question the card already answers.
+- **boundary-discipline:** reviewers and folder come from `Config`; no password, token or e-mail in the comment, video or chat.
 
 ## Language
 

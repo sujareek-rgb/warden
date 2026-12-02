@@ -21,19 +21,19 @@ TC review for OLS, or without PYR rules: Helix `/tc-review`.
 
 ### `/tc-pyr xxx` — create TCs for PYR-xxx
 1. Read the ticket from Jira (AC/EC, business rules, details).
-2. **Ticket review**: compare the ticket with the prototype for layout and flow (Figma / PRD only if linked; absent means absent). **All button names and UI text come from the ticket only**; the prototype is a rough picture for developers, not a wording source. **Scope check**: AC/EC listed in the ticket section "ไม่อยู่ใน ticket นี้:" are cut (no TC, no question); AC/EC beyond the ticket become questions for the PO, each starting with its AC/EC.
-3. Write the TCs (Helix `tc-fe-prep-workflow` / `tc-api-prep-workflow`) with the PYR rules. Button names and UI text come from the ticket only; the prototype only guides layout and flow. A button the ticket does not name becomes a question for the PO, not a name borrowed from the prototype.
+2. **Ticket review**: compare the ticket with the prototype for layout and flow (Figma / PRD only if linked; absent means absent). **All button names and UI text come from the ticket only**; the prototype is a rough picture for developers, not a wording source. **Scope check**: AC/EC listed in the ticket section "ไม่อยู่ใน ticket นี้:", items whose behavior the details give to another card (a named `PYR-yyy`), and items only the database could show (QA has no DB access) are cut (no TC, no question; shown as FYI `ตัดแล้ว` lines); AC/EC beyond the ticket become questions for the PO, each starting with its AC/EC.
+3. Write the TCs (Helix `tc-fe-prep-workflow` / `tc-api-prep-workflow`) with the PYR rules. **Every TC is runnable by QA with the UI and DevTools only** (no DB step, visible Expected Result). `scripts/check_tc.py` lints the draft before the gate. Button names and UI text come from the ticket only; the prototype only guides layout and flow. A button the ticket does not name becomes a question for the PO, not a name borrowed from the prototype.
 4. **HTML draft** opens for review: TCs, mismatches, a "ต้องถาม PO" section. Reply **Approve** or **แก้ไข**. Nothing is written before Approve.
 5. On Approve: Qase TCs → Qase Test plan `PYR-xxx <ticket name>` → Drive TC sheet → tracking sheet.
 6. **Jira web link:** every TC file of the ticket is added to the Jira card as a **Web link**; link text = the file name exactly. A URL already linked is skipped, so no duplicates. Shown in the HTML gate and covered by the Approve.
-7. **Sign-off:** Jira field **TC Status** = `DONE`, then a **Discord thread** `PYR-xxx <Jira name>` in the QA channel. First message: one reviewer picked at random from Samorn, Nipit and Sujaree (never the person who created the TCs), `need review tc`, and `TC: Link` to the Drive TC sheet. The thread name and message are shown in the HTML gate before posting.
+7. **Sign-off:** Jira field **TC Status** = `DONE`, then a **Discord thread** `PYR-xxx <Jira name>` in the QA channel. First message: one reviewer picked at random from Samorn, Nipit and Sujaree (never the person who created the TCs), `need review tc`, and `TC: Link` to the Drive TC sheet. The thread name and message are shown in the HTML gate before posting. **Discord is posted through your own logged-in Chrome** (Claude in Chrome extension), not a webhook or bot, so every teammate can run it; **it always asks before each post (exact text and target) and never posts on its own**; the post is read back from the page and the thread URL is saved.
 8. **Question comment:** if PO questions are still open, it asks `comment ใน Jira ไหม?`. ใช่ → a Jira comment that tags the PO and lists the questions as short bullets (each starting with its AC/EC) and a Discord post in the question channel: `<PO> มี comment <Jira comment link>`. ไม่ → nothing is posted.
 
 ### `/tc-pyr xxx review` — review the TCs
 - Checks the TCs against the **prototype for layout and flow** and against the **ticket for all wording** (button names, UI text) and rules, plus PYR format rules and the Test plan.
 - Reports Good vs Need Improve in chat. The review itself writes nothing.
 - If some findings are fixable, it drafts the fixes in an HTML and asks once: **update everywhere?** On Approve it updates all four places (same as `update`), so no separate `update` is needed afterwards. Findings that need the PO are listed, never applied.
-- **Sign-off (after Approve):** sets the `Summary` tab column F of the ticket's row and the Jira card field **TC Status** to `QA-REVIEWED`, replies `Passed` in the ticket's existing Discord thread (QA channel). The exact message is shown in the HTML gate before posting. Without a Discord connection, the message is given as text to paste.
+- **Sign-off (after Approve):** sets the `Summary` tab column F of the ticket's row and the Jira card field **TC Status** to `QA-REVIEWED`, replies `Passed` in the ticket's existing Discord thread (QA channel). The exact message is shown in the HTML gate before posting. Posted through the browser; if Chrome or Discord is not reachable, the message is given as text to paste.
 
 ### `/tc-pyr xxx update` — sync TC changes everywhere
 Updates, in order: Qase TCs → Test plan → Drive sheet → tracking sheet, after an HTML review and Approve.
@@ -78,12 +78,16 @@ Create TCs with the OLS rules (Core / Edge, OLS glossary), `format` (move into t
 ## Layout
 
 ```
-skills/tc-pyr/   SKILL.md + references/{pyr,execute}.md
+skills/tc-pyr/   SKILL.md + references/{pyr,execute,discord-browser}.md + scripts/check_tc.py
 skills/tc-ols/   SKILL.md + references/{ols,execute}.md
 skills/qase-run/ SKILL.md + references/video-evidence.md
 skills/test-task/ SKILL.md + references/video-evidence.md   (video-evidence.md copies must stay identical)
 skills/focus-target-update/ SKILL.md + references/discord-posting.md
 ```
+
+## Principles (pstack)
+
+`tc-pyr`, `qase-run` and `test-task` follow principles from [pstack](https://github.com/cursor/plugins/blob/main/pstack/README.md): test behavior not implementation, prove it works against the real artifact, boundary discipline, idempotent operations, encode lessons in structure (a script, not prose), subtract before you add, never block on the human. Each SKILL.md lists the rule and what enforces it. Check the TC draft yourself with `python3 skills/tc-pyr/scripts/check_tc.py --selftest`.
 
 ## Prerequisite: Helix
 
@@ -157,7 +161,7 @@ Team-private values stay out of this public repo. Add to the `Config` tab (Key, 
 |---|---|
 | `VIDEO_FOLDER` | Drive folder for mp4 evidence (`/qase-run`, `/test-task`) |
 | `DISCORD_QA_CHANNEL` | Discord QA channel for the review thread and the `Passed` reply (`/tc-pyr xxx review`) |
-| `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE` | Discord username (or `<@id>` mention) of each QA member (`/tc-pyr xxx`); a username is resolved to a real mention at post time |
+| `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE` | Discord username (or `<@id>` mention) of each QA member (`/tc-pyr xxx`); a username is picked from Discord's mention suggestions at post time |
 | `PO_JIRA_ACCOUNT` | Jira accountId or e-mail of the PO, tagged in the question comment (`/tc-pyr xxx`) |
 | `DISCORD_QUESTION_CHANNEL` | Discord channel for the "มี comment <link>" post (`/tc-pyr xxx`) |
 | `PO_MENTIONS` | PO to mention in the review request: Discord usernames, `<@id>` or role mentions, space separated (`/tc-pyr xxx review`) |
