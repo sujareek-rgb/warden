@@ -88,6 +88,7 @@ Finish with one report line per step. If one step fails, say which, and do not r
 - MUST NOT write secrets (Qase token, prototype password, other passwords) into sheet, Qase, Jira, repo or chat. Token comes from `QASE_API_TOKEN`.
 - MUST NOT invent a rule that is not in the profile. If the profile is silent on something that changes the output, ask once and propose the answer for the team to add to the profile.
 - Automation (Playwright) is not part of this flow: do not offer to write or run it unless asked.
+- MUST ask before every Discord post, right before sending, with the exact text and target; post only on a clear `ใช่`. Never post on your own; an earlier Approve or `ใช่` does not cover it ([references/discord-browser.md](references/discord-browser.md) rule 1).
 - MUST post to Discord only through the browser ([references/discord-browser.md](references/discord-browser.md)): no webhook, bot token or Discord MCP. Browser not reachable → give the text as ready-to-paste.
 - MUST write TCs a QA can run with the UI and DevTools only. No DB step, no DB-only Expected, no PO question asking for test data.
 - MUST cut items that belong to another card named in the ticket's details, exactly like "ไม่อยู่ใน ticket นี้:".
@@ -131,7 +132,7 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Ticket key came from the command; profile read; ticket compared with the prototype (layout / flow), mismatches shown in the gate; all wording taken from the ticket.
 - [ ] Scope check done; AC/EC listed under "ไม่อยู่ใน ticket นี้:" cut without questions; beyond-scope AC/EC have no TC unless included; every question starts with its AC/EC.
 - [ ] `check_tc.py` said `clean` on the draft; no DB step; no item of another card; cut items shown as `ตัดแล้ว` FYI lines.
-- [ ] Every Discord post went through the browser, was the approved text, and its message / thread URL was read back; no duplicate thread.
+- [ ] Every Discord post went through the browser, was asked about right before sending and confirmed with `ใช่`, was the confirmed text, and its message / thread URL was read back; no duplicate thread.
 - [ ] Jira comment and Discord post only if the user answered ใช่, with the comment link in the Discord message.
 - [ ] HTML draft shown and explicitly approved before any write.
 - [ ] Output follows the profile (Type values, ID format, wording, ordering).
