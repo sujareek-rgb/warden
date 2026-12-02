@@ -52,9 +52,19 @@ For every case in plan order:
 
 Closing the run (public report, Jira comment, bugs, card status) is Step 4.
 
+## Step 3b — Update Test Status in the Drive TC sheet
+
+After the cases are run (and again after any re-run in Step 4), write each case's result into **column K `Test Status`** of the ticket's Drive TC sheet, so the sheet matches Qase.
+
+1. **Find the sheet:** the ticket's row in the `Summary` tab of the Tracking sheet, column `TC` (the Drive TC sheet link; the sheet sits in the Drive subfolder `PYR-xxx` under `DRIVE_FOLDER`). Missing → ask once, never guess.
+2. **Match rows by Test Title** (column D = the Qase case title, exact). A case whose title is not found → report it and leave that row alone; never guess by position.
+3. **Value:** `passed` → `PASSED`, `failed` → `FAILED`, `blocked` → `BLOCKED`, `skipped` → `SKIPPED` (the column's dropdown values). A case that was not run keeps K empty.
+4. Write **only column K** of the matched rows. No other column, no format change, no TC text change. Read K back once: every run case shows its value.
+5. Latest result wins: a case re-run in Step 4 gets its K updated to the new result. K must end equal to the final Qase result of every case.
+
 ## Step 4 — Close the run: public report, Jira, bugs
 
-Runs after every case has a result or was resolved in "Blocked / skipped" below. Jira work uses the Atlassian MCP (`discover` for operations not in the tool list; `getTransitionsForJiraIssue` before any transition, and use the transition whose name matches; no match → ask). The card is the ticket `PYR-xxx`, expected in status **Testing**.
+Runs after Step 3b, once every case has a result or was resolved in "Blocked / skipped" below. Jira work uses the Atlassian MCP (`discover` for operations not in the tool list; `getTransitionsForJiraIssue` before any transition, and use the transition whose name matches; no match → ask). The card is the ticket `PYR-xxx`, expected in status **Testing**.
 
 **Blocked / skipped cases.** For every case that is `blocked` or `skipped` and whose cause you do not know, **ask the user** (one line per case, labelled with the case's AC/EC / Test Title, options inline). An answer that unblocks it → re-run that case. **No answer → skip the case**, say `ไปเทสเอง: <Test Title>` in the report. If any case stays skipped / blocked, **do not touch Jira**: no comment, no transition; the card stays in **Testing**.
 
@@ -87,6 +97,7 @@ Runs after every case has a result or was resolved in "Blocked / skipped" below.
 
 - MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
 - MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
+- MUST update column K `Test Status` of the Drive TC sheet from the Qase results (Step 3b), only that column, rows matched by Test Title.
 - MUST name the run exactly like the Test plan.
 - MUST name each video exactly like its Test Title; mp4 only.
 - MUST put the Drive mp4 link of the file just uploaded into the actual result (comment) of every case that was run.
@@ -97,7 +108,7 @@ Runs after every case has a result or was resolved in "Blocked / skipped" below.
 - MUST set Sprint (current), Parent (best-fit epic, ask if unsure) and a `Blocks` link to the story on every bug, then move the story to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
-- MUST NOT edit TCs or the plan here. A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
+- MUST NOT edit TCs or the plan here (the only sheet write is column K). A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
 - The only Jira comment from this skill is the Step 4A pass comment, in a Success info panel. No other comment.
 - If the run starts to take long, say how many cases are done / left in one line; do not narrate each step.
 
@@ -123,6 +134,7 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Run title equals plan title; run case count equals plan case count.
 - [ ] Videos are in the Drive subfolder `PYR-xxx` under `QASE_RUN_VIDEO_FOLDER` (one folder, reused if it existed); earlier videos are untouched; new ones are named `<Test Title>`, `(1)`, `(2)` …
 - [ ] Every case run has a result, and the link of its own new file in its actual result.
+- [ ] Column K of the Drive TC sheet equals the final Qase result of every case that ran; nothing else in the sheet changed.
 - [ ] Public report link opens; pass comment posted once in the exact format inside a Success info panel (read back); card is Done only if every case passed.
 - [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent and a Blocks link; the story is Block.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
