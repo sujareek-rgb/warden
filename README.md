@@ -159,7 +159,8 @@ Team-private values stay out of this public repo. Add to the `Config` tab (Key, 
 
 | Key | Value |
 |---|---|
-| `VIDEO_FOLDER` | Drive folder for mp4 evidence (`/qase-run`, `/test-task`) |
+| `VIDEO_FOLDER` | Drive folder for mp4 evidence (`/test-task`) |
+| `QASE_RUN_VIDEO_FOLDER` | Drive root folder for `/qase-run` videos: subfolder `PYR-xxx` per ticket, files named by Test Title, repeat runs add `(1)`, `(2)` … and keep the old files |
 | `DISCORD_QA_CHANNEL` | Discord QA channel for the review thread and the `Passed` reply (`/tc-pyr xxx review`) |
 | `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE` | Discord username (or `<@id>` mention) of each QA member (`/tc-pyr xxx`); a username is picked from Discord's mention suggestions at post time |
 | `PO_JIRA_ACCOUNT` | Jira accountId or e-mail of the PO, tagged in the question comment (`/tc-pyr xxx`) |

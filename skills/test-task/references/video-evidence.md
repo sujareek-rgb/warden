@@ -16,7 +16,7 @@ Shared rules for recording and storing test evidence. The same file ships in `qa
 - File name: exactly the unit name plus `.mp4` (Qase: the Test Title; Jira task: `AC_01.mp4`, `EC_02.mp4`). Replace only characters Drive rejects (`/`).
 - Keep the video short: no idle waiting; cut nothing, but do not record setup steps outside the case.
 
-## Store
+## Store (`/test-task`; `/qase-run` stores differently, see its SKILL.md step 3.5)
 - Upload to the Drive folder named in the `Config` tab (key `VIDEO_FOLDER`), inside a subfolder named by the ticket key (`PYR-xxx`; create it if missing). If the same file name exists there, replace its content (same link), do not add a second file.
 - Use the Google Drive connector. If an upload fails (size or error), say so and stop that item; never switch to another host.
 - Do not change sharing settings on your own. If a viewer cannot open a link, tell the user.

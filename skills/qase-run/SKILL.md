@@ -38,7 +38,13 @@ For every case in plan order:
 2. Record an mp4 of the whole case (video-evidence.md). **File name = the case's Test Title** + `.mp4`.
 3. Judge per step against Expected Result: `passed`, `failed`, `blocked` (environment / data / precondition prevents the run) or `skipped` (not run).
 4. Before recording `failed`, re-run once and rule out data / environment causes; keep the video of the final attempt.
-5. Upload the mp4 (video-evidence.md, "Store") and get its Drive link.
+5. **Store the mp4 in Drive** (this skill's own rule; video-evidence.md "Store" is for `/test-task`) and get the link of that exact file:
+   1. Root = Drive folder `QASE_RUN_VIDEO_FOLDER` from the `Config` tab (missing → ask once, never guess).
+   2. **Folder per ticket run:** look in the root for a subfolder named `PYR-xxx` (exact name). Found → use it. Missing → create it. Never two folders with one name.
+   3. **Name the file after the Test Title** (replace only `/`): the first video is `<Test Title>.mp4`. If that name already exists in the folder, **keep the old file** (never delete or replace it) and upload as `<Test Title>(1).mp4`, then `(2)`, `(3)` … = the highest number found + 1. List the folder first to find it.
+   4. Use the Google Drive connector. Upload fails → say so and stop that case; never use another host. Do not change sharing on your own.
+   5. The link is the `webViewLink` of **the file just uploaded** (not the folder, not an older version).
+   6. Put that link in the case's result (step 6) and note the file name in the report.
 6. Post the result: `POST /result/Pyrite/{run_id}` with
    `{"case_id": …, "status": "passed|failed|blocked|skipped", "comment": "<actual result>\n<Drive mp4 link>", "time_ms": …}`.
    The **actual result** text = one or two plain lines of what was seen, then the link on its own line. For `failed`, say which step and what differed. A link only, with no text, is not enough.
@@ -52,7 +58,8 @@ Do not file bugs automatically. For failed cases ask once at the end whether to 
 - MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
 - MUST name the run exactly like the Test plan.
 - MUST name each video exactly like its Test Title; mp4 only.
-- MUST put the Drive mp4 link into the actual result (comment) of every case that was run.
+- MUST put the Drive mp4 link of the file just uploaded into the actual result (comment) of every case that was run.
+- MUST NOT delete or overwrite an earlier video: a repeat run adds `(1)`, `(2)` … to the file name.
 - MUST NOT mark a case passed without running its steps.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here. A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
@@ -79,5 +86,6 @@ Run id + link, counts (passed / failed / blocked / skipped), failed list with Te
 Follow Helix `references/qa-closing-shared.md`, plus:
 
 - [ ] Run title equals plan title; run case count equals plan case count.
-- [ ] Every case run has a result, a video named by Test Title, and the link in its actual result.
+- [ ] Videos are in the Drive subfolder `PYR-xxx` under `QASE_RUN_VIDEO_FOLDER` (one folder, reused if it existed); earlier videos are untouched; new ones are named `<Test Title>`, `(1)`, `(2)` …
+- [ ] Every case run has a result, and the link of its own new file in its actual result.
 - [ ] No secret in any video, result or file.
