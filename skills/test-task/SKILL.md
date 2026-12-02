@@ -53,7 +53,7 @@ For each planned row, in plan order:
 
 Needs the reviewer list and Drive folder from the Tracking sheet `Config` tab (keys `QA_REVIEWERS` = e-mails, `VIDEO_FOLDER`). Missing → ask once. Mention people with Jira accountIds (look up by e-mail with `lookupJiraAccountId`); never write e-mails in plain text in the comment.
 
-The comment is **bullets with `.mp4` links only** (no screenshots, no long prose).
+The comment is **bullets with `.mp4` links only** (no screenshots, no long prose), and the whole text goes **inside an info panel**: type **Success** (green) when all Passed, type **Error** (red) when any Failed. Send the body as an ADF document with one `panel` node (`attrs.panelType` = `success` or `error`) holding the bullets; mentions are mention nodes inside the panel. Read the comment back and check the `panelType`. If the comment tool can only send plain Markdown, say so and ask; do not post it unpanelled.
 
 **All Passed**
 ```
@@ -82,7 +82,7 @@ Post the comment first, then transition. If either call fails, say which and sto
 - MUST plan only checks a QA can do with the UI and DevTools; no DB step.
 - MUST show the plan table and get Approve before any test starts.
 - MUST name videos `AC_xx` / `EC_xx` (`X_xx` for extra), mp4 only.
-- MUST post bullets with mp4 links only; no screenshots or webm.
+- MUST post bullets with mp4 links only, inside a Success panel (all Passed) or an Error panel (any Failed); no screenshots or webm.
 - MUST move the card: Passed → Done, Failed → In Progress. Never Done with any Failed row.
 - MUST NOT test or post for a card the user did not name in the command.
 - MUST NOT write passwords, tokens or e-mails of reviewers into the comment text, repo or chat. Videos must not show them.
@@ -106,5 +106,5 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 
 - [ ] Plan table was approved before the first test.
 - [ ] One mp4 per row, named by its ID, link opens (checked once).
-- [ ] Comment matches the Passed / Failed format; right people tagged.
+- [ ] Comment matches the Passed / Failed format, in the right panel (Success / Error, read back); right people tagged.
 - [ ] Card status matches the result.
