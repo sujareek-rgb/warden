@@ -60,12 +60,13 @@ Runs after every case has a result or was resolved in "Blocked / skipped" below.
 
 **A. Every case passed**
 1. Open the run in Qase and turn **Share report → Public link** on. Prefer the API (`PATCH /run/Pyrite/{run_id}/public` with `{"status": true}`, result holds the public `url`); if the call fails, do it in the run's dashboard page in the browser and copy the link. Already public → reuse its link. The link must open to the report: check it once.
-2. Post one Jira comment on `PYR-xxx` (first read the card's comments: if a comment with this public link exists, skip it):
+2. Post one Jira comment on `PYR-xxx` (first read the card's comments: if a comment with this public link exists, skip it). The text goes **inside an info panel of type Success** (green):
    ```
    Test on dev: Passed
    Test run on Qase: Link <public report link>
    ```
    (`Link` is written as a hyperlink to the public report.) No other text, no secrets.
+   **Panel:** send the body as an ADF document with one `panel` node, `attrs.panelType` = `success`, the two lines as paragraphs inside it (the Atlassian comment tool's ADF / rich format, not Markdown). Read the comment back and check the node is a `panel` with `panelType` `success`. If the tool can only send plain Markdown, say so and ask; do not post it unpanelled. Any failure comment from this skill uses `panelType` `error` the same way (Step 4B posts none today).
 3. Transition the card to **Done**. Post the comment first, then transition; if either fails, say which and stop.
 
 **B. Any case failed (the run is done but has failed results)**
@@ -97,7 +98,7 @@ Runs after every case has a result or was resolved in "Blocked / skipped" below.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here. A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
-- The only Jira comment from this skill is the Step 4A pass comment. No other comment.
+- The only Jira comment from this skill is the Step 4A pass comment, in a Success info panel. No other comment.
 - If the run starts to take long, say how many cases are done / left in one line; do not narrate each step.
 
 ## Working principles (pstack)
@@ -122,7 +123,7 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Run title equals plan title; run case count equals plan case count.
 - [ ] Videos are in the Drive subfolder `PYR-xxx` under `QASE_RUN_VIDEO_FOLDER` (one folder, reused if it existed); earlier videos are untouched; new ones are named `<Test Title>`, `(1)`, `(2)` …
 - [ ] Every case run has a result, and the link of its own new file in its actual result.
-- [ ] Public report link opens; pass comment posted once in the exact format; card is Done only if every case passed.
+- [ ] Public report link opens; pass comment posted once in the exact format inside a Success info panel (read back); card is Done only if every case passed.
 - [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent and a Blocks link; the story is Block.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
 - [ ] No secret in any video, result or file.

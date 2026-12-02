@@ -55,7 +55,7 @@ Use `update` for TC changes that do **not** come from `review`. Most common firs
 ### `/qase-run xxx` — run the Test plan
 - Finds the plan of PYR-xxx (never creates one) and creates or reuses a Test run **named exactly like the plan**.
 - Runs each case headless, records one **mp4 per case named by its Test Title**, uploads it to `QASE_RUN_VIDEO_FOLDER` (subfolder `PYR-xxx`, earlier videos kept as `(1)`, `(2)` …), and posts the result in Qase with the Drive link in the actual result.
-- **All passed:** turns on the run's public report link, posts `Test on dev: Passed` + `Test run on Qase: Link <public report>` on the Jira card and moves it to **Done**.
+- **All passed:** turns on the run's public report link, posts `Test on dev: Passed` + `Test run on Qase: Link <public report>` on the Jira card inside a **Success** info panel and moves it to **Done**.
 - **Any failed:** shows the dashboard link filtered to Failed and asks per case whether it is a real bug or needs more information. A real bug is opened with the current sprint, the best-fit parent epic (asks if unsure) and a `Blocks` link to the story; the story moves to **Block**.
 - **Blocked / skipped** cases it cannot explain: asks; no answer = skipped and left for you to test by hand, and the card stays in **Testing**.
 - Does not complete the run. Never opens a bug before you confirm.
@@ -63,7 +63,7 @@ Use `update` for TC changes that do **not** come from `review`. Most common firs
 ### `/test-task xxx` — test one card by AC/EC
 - Plans tests from AC/EC (business rules and details become extra rows; items listed in "ไม่อยู่ใน ticket นี้:" are cut, other out-of-scope items are listed for the PO).
 - Shows a **short plan table in chat** and waits for **Approve** before any test.
-- Records one mp4 per AC_xx / EC_xx, posts a Jira comment with bullets and mp4 links only.
+- Records one mp4 per AC_xx / EC_xx, posts a Jira comment with bullets and mp4 links only, inside an info panel (**Success** if all passed, **Error** if any failed).
 - Passed: `Test on dev: Passed`, tag the reviewers (`QA_REVIEWERS`), move the card to **Done**. Failed: `Test Failed` with mp4, tag the assignee, move the card back to **In Progress**.
 
 ### `/tc-ols xxxx` — OLS
