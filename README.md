@@ -54,8 +54,11 @@ Use `update` for TC changes that do **not** come from `review`. Most common firs
 
 ### `/qase-run xxx` — run the Test plan
 - Finds the plan of PYR-xxx (never creates one) and creates or reuses a Test run **named exactly like the plan**.
-- Runs each case headless, records one **mp4 per case named by its Test Title**, uploads it to the Drive folder (`VIDEO_FOLDER`), and posts the result in Qase with the Drive link in the actual result.
-- Does not complete the run and does not file bugs on its own.
+- Runs each case headless, records one **mp4 per case named by its Test Title**, uploads it to `QASE_RUN_VIDEO_FOLDER` (subfolder `PYR-xxx`, earlier videos kept as `(1)`, `(2)` …), and posts the result in Qase with the Drive link in the actual result.
+- **All passed:** turns on the run's public report link, posts `Test on dev: Passed` + `Test run on Qase: Link <public report>` on the Jira card and moves it to **Done**.
+- **Any failed:** shows the dashboard link filtered to Failed and asks per case whether it is a real bug or needs more information. A real bug is opened with the current sprint, the best-fit parent epic (asks if unsure) and a `Blocks` link to the story; the story moves to **Block**.
+- **Blocked / skipped** cases it cannot explain: asks; no answer = skipped and left for you to test by hand, and the card stays in **Testing**.
+- Does not complete the run. Never opens a bug before you confirm.
 
 ### `/test-task xxx` — test one card by AC/EC
 - Plans tests from AC/EC (business rules and details become extra rows; items listed in "ไม่อยู่ใน ticket นี้:" are cut, other out-of-scope items are listed for the PO).
@@ -159,7 +162,8 @@ Team-private values stay out of this public repo. Add to the `Config` tab (Key, 
 
 | Key | Value |
 |---|---|
-| `VIDEO_FOLDER` | Drive folder for mp4 evidence (`/qase-run`, `/test-task`) |
+| `VIDEO_FOLDER` | Drive folder for mp4 evidence (`/test-task`) |
+| `QASE_RUN_VIDEO_FOLDER` | Drive root folder for `/qase-run` videos: subfolder `PYR-xxx` per ticket, files named by Test Title, repeat runs add `(1)`, `(2)` … and keep the old files |
 | `DISCORD_QA_CHANNEL` | Discord QA channel for the review thread and the `Passed` reply (`/tc-pyr xxx review`) |
 | `MENTION_SAMORN`, `MENTION_NIPIT`, `MENTION_SUJAREE` | Discord username (or `<@id>` mention) of each QA member (`/tc-pyr xxx`); a username is picked from Discord's mention suggestions at post time |
 | `PO_JIRA_ACCOUNT` | Jira accountId or e-mail of the PO, tagged in the question comment (`/tc-pyr xxx`) |

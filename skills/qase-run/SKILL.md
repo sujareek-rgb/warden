@@ -1,6 +1,6 @@
 ---
 name: qase-run
-description: Run the Qase Test plan of a Pyrite ticket — `/qase-run 783` means the plan of PYR-783. Creates a Test run named exactly like the Test plan, runs every case by hand-driven headless Playwright, records each case as an mp4 named by its Test Title, uploads it to the Drive folder, records the result in Qase with the video link in the actual result. Use when the user types /qase-run or asks to run the PYR-xxx Test plan / Test run. Do NOT use for OLS, for writing TCs (tc-pyr), for testing a Jira ticket by AC/EC (test-task), or for filing bugs.
+description: Run the Qase Test plan of a Pyrite ticket — `/qase-run 783` means the plan of PYR-783. Creates a Test run named exactly like the Test plan, runs every case by hand-driven headless Playwright, records each case as an mp4 named by its Test Title, uploads it to the Drive folder, records the result in Qase with the video link in the actual result. When the run is done: all passed → public report link in a Jira comment and card to Done; any failed → asks if it is a real bug, opens it (sprint, parent, blocks the story) and moves the card to Block. Use when the user types /qase-run or asks to run the PYR-xxx Test plan / Test run. Do NOT use for OLS, for writing TCs (tc-pyr), for testing a Jira ticket by AC/EC (test-task), or for filing bugs.
 argument-hint: "<number>   e.g. 783"
 metadata:
   proactive_triggers:
@@ -38,13 +38,49 @@ For every case in plan order:
 2. Record an mp4 of the whole case (video-evidence.md). **File name = the case's Test Title** + `.mp4`.
 3. Judge per step against Expected Result: `passed`, `failed`, `blocked` (environment / data / precondition prevents the run) or `skipped` (not run).
 4. Before recording `failed`, re-run once and rule out data / environment causes; keep the video of the final attempt.
-5. Upload the mp4 (video-evidence.md, "Store") and get its Drive link.
+5. **Store the mp4 in Drive** (this skill's own rule; video-evidence.md "Store" is for `/test-task`) and get the link of that exact file:
+   1. Root = Drive folder `QASE_RUN_VIDEO_FOLDER` from the `Config` tab (missing → ask once, never guess).
+   2. **Folder per ticket run:** look in the root for a subfolder named `PYR-xxx` (exact name). Found → use it. Missing → create it. Never two folders with one name.
+   3. **Name the file after the Test Title** (replace only `/`): the first video is `<Test Title>.mp4`. If that name already exists in the folder, **keep the old file** (never delete or replace it) and upload as `<Test Title>(1).mp4`, then `(2)`, `(3)` … = the highest number found + 1. List the folder first to find it.
+   4. Use the Google Drive connector. Upload fails → say so and stop that case; never use another host. Do not change sharing on your own.
+   5. The link is the `webViewLink` of **the file just uploaded** (not the folder, not an older version).
+   6. Put that link in the case's result (step 6) and note the file name in the report.
 6. Post the result: `POST /result/Pyrite/{run_id}` with
    `{"case_id": …, "status": "passed|failed|blocked|skipped", "comment": "<actual result>\n<Drive mp4 link>", "time_ms": …}`.
    The **actual result** text = one or two plain lines of what was seen, then the link on its own line. For `failed`, say which step and what differed. A link only, with no text, is not enough.
 7. Re-read the result (`GET /result/Pyrite/{run_id}` or the run page) once per run and confirm every case has a result and a link.
 
-Do not file bugs automatically. For failed cases ask once at the end whether to hand them to `create-bug-workflow`.
+Closing the run (public report, Jira comment, bugs, card status) is Step 4.
+
+## Step 4 — Close the run: public report, Jira, bugs
+
+Runs after every case has a result or was resolved in "Blocked / skipped" below. Jira work uses the Atlassian MCP (`discover` for operations not in the tool list; `getTransitionsForJiraIssue` before any transition, and use the transition whose name matches; no match → ask). The card is the ticket `PYR-xxx`, expected in status **Testing**.
+
+**Blocked / skipped cases.** For every case that is `blocked` or `skipped` and whose cause you do not know, **ask the user** (one line per case, labelled with the case's AC/EC / Test Title, options inline). An answer that unblocks it → re-run that case. **No answer → skip the case**, say `ไปเทสเอง: <Test Title>` in the report. If any case stays skipped / blocked, **do not touch Jira**: no comment, no transition; the card stays in **Testing**.
+
+**A. Every case passed**
+1. Open the run in Qase and turn **Share report → Public link** on. Prefer the API (`PATCH /run/Pyrite/{run_id}/public` with `{"status": true}`, result holds the public `url`); if the call fails, do it in the run's dashboard page in the browser and copy the link. Already public → reuse its link. The link must open to the report: check it once.
+2. Post one Jira comment on `PYR-xxx` (first read the card's comments: if a comment with this public link exists, skip it):
+   ```
+   Test on dev: Passed
+   Test run on Qase: Link <public report link>
+   ```
+   (`Link` is written as a hyperlink to the public report.) No other text, no secrets.
+3. Transition the card to **Done**. Post the comment first, then transition; if either fails, say which and stop.
+
+**B. Any case failed (the run is done but has failed results)**
+1. Do **not** post to Jira yet. Build the link of the run dashboard **filtered to status Failed**: open the run dashboard (`https://app.qase.io/run/Pyrite/dashboard/{run_id}`), set the Status filter to Failed in the page and copy the address bar URL, so the filter is in the link.
+2. Show the user that link and, per failed case, one line: Test Title, the step that failed, what differed from Expected, its video link. Ask once per case: **`บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?`** with the options `บัคจริง` / `ไม่ใช่บัค (ผมตรวจพลาด)` / `ต้องการข้อมูลเพิ่ม`.
+   - `ต้องการข้อมูลเพิ่ม` → ask what is needed, get the answer, re-run the case (step 3), update its result.
+   - `ไม่ใช่บัค` → re-run the case once with the user's correction, update its result.
+   - `บัคจริง` → open a bug (below). No answer → treat as unresolved: no bug, no Jira change, tell the user to check it themselves, card stays in **Testing**.
+3. **Open the bug** with Helix `create-bug-workflow` (its own confirm-before-create still applies). Always set:
+   - **Sprint** = the current sprint: the card's own sprint if it is active, otherwise the active sprint of the card's board. Cannot tell → ask.
+   - **Parent** = the epic that fits the bug best (default: the card's own epic). Not sure → ask.
+   - **Link work** = the bug **blocks** the story (`Blocks`: bug → `PYR-xxx`).
+   - Evidence in the bug: Qase result / run link and the mp4 link of the failing run; steps from the TC.
+   One bug per real failure; never a second bug for the same case.
+4. After the bug exists and is linked, transition the story `PYR-xxx` to **Block** (the transition named Block / Blocked). No pass comment is posted while a bug is open.
 
 ## Rules
 
@@ -52,11 +88,16 @@ Do not file bugs automatically. For failed cases ask once at the end whether to 
 - MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
 - MUST name the run exactly like the Test plan.
 - MUST name each video exactly like its Test Title; mp4 only.
-- MUST put the Drive mp4 link into the actual result (comment) of every case that was run.
+- MUST put the Drive mp4 link of the file just uploaded into the actual result (comment) of every case that was run.
+- MUST NOT delete or overwrite an earlier video: a repeat run adds `(1)`, `(2)` … to the file name.
 - MUST NOT mark a case passed without running its steps.
+- MUST ask about every blocked / skipped case whose cause is unknown; no answer = skip it, tell the user to test it by hand, leave the card in Testing.
+- MUST show the failed-only dashboard link and ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` before opening any bug. Never open a bug on your own.
+- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) and a `Blocks` link to the story on every bug, then move the story to Block.
+- MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here. A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
-- No Jira comment from this skill.
+- The only Jira comment from this skill is the Step 4A pass comment. No other comment.
 - If the run starts to take long, say how many cases are done / left in one line; do not narrate each step.
 
 ## Working principles (pstack)
@@ -72,12 +113,16 @@ Explain, ask and answer in Thai, always (questions, options, reports, confirmati
 
 ## Report (chat, short)
 
-Run id + link, counts (passed / failed / blocked / skipped), failed list with Test Title, anything not run and why.
+Run id + link, counts (passed / failed / blocked / skipped), failed list with Test Title, anything not run and why, the public report link, the Jira comment / bug links, the card's new status, and `ไปเทสเอง: …` for any case left to the user.
 
 ## QA closing
 
 Follow Helix `references/qa-closing-shared.md`, plus:
 
 - [ ] Run title equals plan title; run case count equals plan case count.
-- [ ] Every case run has a result, a video named by Test Title, and the link in its actual result.
+- [ ] Videos are in the Drive subfolder `PYR-xxx` under `QASE_RUN_VIDEO_FOLDER` (one folder, reused if it existed); earlier videos are untouched; new ones are named `<Test Title>`, `(1)`, `(2)` …
+- [ ] Every case run has a result, and the link of its own new file in its actual result.
+- [ ] Public report link opens; pass comment posted once in the exact format; card is Done only if every case passed.
+- [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent and a Blocks link; the story is Block.
+- [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
 - [ ] No secret in any video, result or file.
