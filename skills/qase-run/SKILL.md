@@ -86,13 +86,23 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
    - `ต้องการข้อมูลเพิ่ม` → ask what is needed, get the answer, re-run the case (step 3), update its result.
    - `ไม่ใช่บัค` → re-run the case once with the user's correction, update its result.
    - `บัคจริง` → open a bug (below). No answer → treat as unresolved: no bug, no Jira change, tell the user to check it themselves, card stays in **Testing**.
-3. **Open the bug** with Helix `create-bug-workflow` (its own confirm-before-create still applies). Always set:
+3. **Priority first.** Per `บัคจริง` case, settle the bug's Priority (Low / Medium / High / Highest) from the impact; propose one in the question above and let the user correct it. Priority decides link, Qase status and story status (table below).
+4. **Open the bug** with Helix `create-bug-workflow` (its own confirm-before-create still applies). **Leave the Description empty**: no description text in the bug (title, Priority, Sprint, Parent and the link only; steps / evidence live in the Qase result). Always set:
    - **Sprint** = the current sprint: the card's own sprint if it is active, otherwise the active sprint of the card's board. Cannot tell → ask.
    - **Parent** = the epic that fits the bug best (default: the card's own epic). Not sure → ask.
-   - **Link work** = the bug **blocks** the story (`Blocks`: bug → `PYR-xxx`).
-   - Evidence in the bug: Qase result / run link and the mp4 link of the failing run; steps from the TC.
+   - **Link work** and **Qase status** by Priority:
+
+     | Priority | Link work item (bug → story) | Qase case status | Actual result in Qase | Story `PYR-xxx` |
+     |---|---|---|---|---|
+     | Low / Medium | `Relates to` the story | `passed`, or `passed with minor issue` if that status exists in Qase | bug link | not Block; follows Step 4A (see 6) |
+     | High / Highest | `Blocks` the story | `failed` | bug link + Drive mp4 link (the `.mp4` of the failing run) | transition to **Block** |
+
+     Check the exact link type name with `getIssueLinkTypes` before linking; no type named `Relates to` / `Blocks` → ask, never pick another.
    One bug per real failure; never a second bug for the same case.
-4. After the bug exists and is linked, transition the story `PYR-xxx` to **Block** (the transition named Block / Blocked). No pass comment is posted while a bug is open.
+5. **Update the Qase result** of the case after the bug exists (`POST /result/Pyrite/{run_id}` again, latest wins): status per the table, actual result = what was seen + bug link on its own line (+ the mp4 link on its own line for High / Highest; for Low / Medium keep the mp4 link too if already there). Re-read it once. Update column K of the Drive TC sheet to match (Step 3b: `passed` → `PASSED`, `failed` → `FAILED`).
+6. **Close the story.**
+   - Any High / Highest bug → transition `PYR-xxx` to **Block** (the transition named Block / Blocked). No pass comment while such a bug is open.
+   - Only Low / Medium bugs (every other case passed, none skipped / blocked) → no Block; those cases count as passed for Step 4A (public report, pass comment, Done). The bug links stay on the story via `Relates to`.
 
 ## Rules
 
@@ -107,7 +117,8 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST NOT mark a case passed without running its steps.
 - MUST ask about every blocked / skipped case whose cause is unknown; no answer = skip it, tell the user to test it by hand, leave the card in Testing.
 - MUST show the failed-only dashboard link and ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` before opening any bug. Never open a bug on your own.
-- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) and a `Blocks` link to the story on every bug, then move the story to Block.
+- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty.
+- MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here (the only sheet write is column K). A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
@@ -138,6 +149,6 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Every case run has a result, and the link of its own new file in its actual result.
 - [ ] Column K of the Drive TC sheet equals the final Qase result of every case that ran; nothing else in the sheet changed.
 - [ ] Public report link opens; pass comment posted once in the exact format inside a Success info panel (read back); card is Done only if every case passed.
-- [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent and a Blocks link; the story is Block.
+- [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent, an empty Description and the link by Priority (Low / Medium `Relates to`, High / Highest `Blocks`); Qase status + actual result (bug link, plus mp4 for High / Highest) match the table; the story is Block only for High / Highest.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
 - [ ] No secret in any video, result or file.
