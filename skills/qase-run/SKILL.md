@@ -33,6 +33,8 @@ metadata:
 
 Logins for the run come from the tab **`Account Test`** of the Tracking sheet (the same sheet as Step 3b / `Config`; missing → ask once, never guess). Layout: row 1 = title, row 2 = header `URL | Env. | ThaID | E-mail | Password | Role | Remark`, data from row 3 (columns A-G).
 
+**FORBIDDEN: never edit the account file.** The `Account Test` tab (and the whole accounts sheet) is read-only for this skill: no write, no append, no delete, no format change, no note, no mark, no comment, in any step, even when the user's account is spent or wrong. Only read. Anything that looks wrong → say it in chat.
+
 1. Read the tab once at the start of the run. Keep only rows with `Env.` = `Dev`.
 2. Pick the row by what the case needs: `Role` (the actor in the Precondition / Test Data, e.g. Admin, Learner), `ThaID` for ThaID-login cases, `Remark` for limits (read it; a row marked unusable / reserved is skipped). `URL` = the site to open: use it as the target for that case (`Qase.io` and `Prototype` rows are not the app under test).
 3. No row fits the case's role → the case is `blocked` with the reason `ไม่มีบัญชี <Role> ใน Account Test`; never create or borrow an account on your own.
@@ -47,7 +49,7 @@ A ThaID in `Account Test` can be used by **one** registration / ThaID-bound acti
 2. **Spend as few as possible.** Cases that need no ThaID must not take one from the sheet; a negative case uses an obviously invalid value typed for the case (wrong length, wrong checksum, letters), never someone's real ID. Chain cases: one successful registration's account is reused for every later case that only needs a registered user (login, invite, status). Order the run: no-ThaID cases first, ThaID cases last, one ThaID per distinct happy path.
 3. **Short of ThaIDs** (`n` > `m`) → ask once, before running, which ThaID cases to run (list their Test Titles). No answer → run the cases that fit, the rest are `skipped` and reported `ไปเทสเอง: <Test Title>`; never reuse a spent ThaID, never invent one.
 4. **No rerun that burns another ThaID without asking.** Step 3.4 "re-run once" does not apply to a case that consumed a ThaID: ask the user first (one line, which case, how many ThaIDs are left).
-5. **Report usage.** At the end, in chat, list which sheet rows were consumed by E-mail / Role (never the number) so the user can mark them in the sheet. This skill does not write the `Account Test` tab.
+5. **Report usage.** At the end, in chat, list which sheet rows were consumed by E-mail / Role (never the number) so the user can mark them in the sheet. This skill never writes the `Account Test` tab (forbidden, see Test accounts).
 
 ## Step 3 — Run each case
 
@@ -141,6 +143,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty. MUST title it `[Project][Area][Feature] <what is wrong>` (Step 4B.4).
 - MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
+- MUST NEVER edit the account file / `Account Test` tab: read only, no write of any kind.
 - MUST plan ThaID use before running (count, order, reuse, ask when short) and MUST NOT burn a second ThaID on a rerun without asking.
 - MUST take test accounts from the `Account Test` tab (Dev rows, by Role) and MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here (the only sheet write is column K). A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
@@ -174,4 +177,5 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent, an empty Description and the link by Priority (Low / Medium `Relates to`, High / Highest `Blocks`); Qase status + actual result (bug link, plus mp4 for High / Highest) match the table; the story is Block only for High / Highest.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
 - [ ] ThaID count shown before the run; no-ThaID cases used none; consumed rows reported by E-mail / Role.
+- [ ] The `Account Test` tab was only read, never changed.
 - [ ] Accounts came from `Account Test` (Dev rows, matched by Role); no secret or password in any video, result or file.
