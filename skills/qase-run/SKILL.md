@@ -39,6 +39,16 @@ Logins for the run come from the tab **`Account Test`** of the Tracking sheet (t
 4. The password is read from the sheet at login time and typed into the page by Playwright only. It never goes into chat, report, Qase result, Drive, video text, repo or logs. Refer to an account by its `E-mail` / `Role` only. Do not record a frame showing a password in clear text.
 5. A login that fails with the sheet's account: re-read the row once, retry once, then `blocked` and say which account (E-mail only).
 
+### ThaID is limited — plan before running
+
+A ThaID in `Account Test` can be used by **one** registration / ThaID-bound action; the sheet holds few. Auth / register / invite / ThaID-verify plans can burn all of them. So:
+
+1. **Count first.** Before the first case, go through the plan and mark each case as **uses ThaID** (a real registration, ThaID login / confirm, create-user with a ThaID that the system will store) or **no ThaID** (validation, error message, UI state, duplicate / invalid input, expired / used link). Count the first group against the Dev rows with a ThaID that `Remark` does not mark used. Show the user one line: `ใช้ ThaID <n> เคส / มีให้ใช้ <m>`.
+2. **Spend as few as possible.** Cases that need no ThaID must not take one from the sheet; a negative case uses an obviously invalid value typed for the case (wrong length, wrong checksum, letters), never someone's real ID. Chain cases: one successful registration's account is reused for every later case that only needs a registered user (login, invite, status). Order the run: no-ThaID cases first, ThaID cases last, one ThaID per distinct happy path.
+3. **Short of ThaIDs** (`n` > `m`) → ask once, before running, which ThaID cases to run (list their Test Titles). No answer → run the cases that fit, the rest are `skipped` and reported `ไปเทสเอง: <Test Title>`; never reuse a spent ThaID, never invent one.
+4. **No rerun that burns another ThaID without asking.** Step 3.4 "re-run once" does not apply to a case that consumed a ThaID: ask the user first (one line, which case, how many ThaIDs are left).
+5. **Report usage.** At the end, in chat, list which sheet rows were consumed by E-mail / Role (never the number) so the user can mark them in the sheet. This skill does not write the `Account Test` tab.
+
 ## Step 3 — Run each case
 
 Rules, environment and recording: [references/video-evidence.md](references/video-evidence.md). Execution rules (real UI steps, Expected per step, no shortcut through an API): same as Helix execute flow.
@@ -48,7 +58,7 @@ For every case in plan order:
 1. Read the case: Precondition, Test Data, Steps, Expected Result (from Qase; the Drive TC sheet is the same data).
 2. Record an mp4 of the whole case (video-evidence.md). **File name = the case's Test Title** + `.mp4`.
 3. Judge per step against Expected Result: `passed`, `failed`, `blocked` (environment / data / precondition prevents the run) or `skipped` (not run).
-4. Before recording `failed`, re-run once and rule out data / environment causes; keep the video of the final attempt.
+4. Before recording `failed`, re-run once and rule out data / environment causes; keep the video of the final attempt. Exception: a case that consumed a ThaID is not re-run without asking (see "ThaID is limited").
 5. **Store the mp4 in Drive** (this skill's own rule; video-evidence.md "Store" is for `/test-task`) and get the link of that exact file:
    1. Root = Drive folder `QASE_RUN_VIDEO_FOLDER` from the `Config` tab (missing → ask once, never guess).
    2. **Folder per ticket run:** look in the root for a subfolder named `PYR-xxx` (exact name). Found → use it. Missing → create it. Never two folders with one name.
@@ -131,6 +141,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty. MUST title it `[Project][Area][Feature] <what is wrong>` (Step 4B.4).
 - MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
+- MUST plan ThaID use before running (count, order, reuse, ask when short) and MUST NOT burn a second ThaID on a rerun without asking.
 - MUST take test accounts from the `Account Test` tab (Dev rows, by Role) and MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here (the only sheet write is column K). A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
 - The only Jira comment from this skill is the Step 4A pass comment, in a Success info panel. No other comment.
@@ -162,4 +173,5 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Public report link opens; pass comment posted once in the exact format inside a Success info panel (read back); card is Done only if every case passed.
 - [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent, an empty Description and the link by Priority (Low / Medium `Relates to`, High / Highest `Blocks`); Qase status + actual result (bug link, plus mp4 for High / Highest) match the table; the story is Block only for High / Highest.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
+- [ ] ThaID count shown before the run; no-ThaID cases used none; consumed rows reported by E-mail / Role.
 - [ ] Accounts came from `Account Test` (Dev rows, matched by Role); no secret or password in any video, result or file.
