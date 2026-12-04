@@ -29,6 +29,16 @@ metadata:
 - Verify the run holds the same case count as the plan. Report run id and link `https://app.qase.io/run/Pyrite/{run_id}`.
 - Do not complete or abort the run on your own. Leave it active for review unless the user says to complete it.
 
+## Test accounts — read before Step 3
+
+Logins for the run come from the tab **`Account Test`** of the Tracking sheet (the same sheet as Step 3b / `Config`; missing → ask once, never guess). Layout: row 1 = title, row 2 = header `URL | Env. | ThaID | E-mail | Password | Role | Remark`, data from row 3 (columns A-G).
+
+1. Read the tab once at the start of the run. Keep only rows with `Env.` = `Dev`.
+2. Pick the row by what the case needs: `Role` (the actor in the Precondition / Test Data, e.g. Admin, Learner), `ThaID` for ThaID-login cases, `Remark` for limits (read it; a row marked unusable / reserved is skipped). `URL` = the site to open: use it as the target for that case (`Qase.io` and `Prototype` rows are not the app under test).
+3. No row fits the case's role → the case is `blocked` with the reason `ไม่มีบัญชี <Role> ใน Account Test`; never create or borrow an account on your own.
+4. The password is read from the sheet at login time and typed into the page by Playwright only. It never goes into chat, report, Qase result, Drive, video text, repo or logs. Refer to an account by its `E-mail` / `Role` only. Do not record a frame showing a password in clear text.
+5. A login that fails with the sheet's account: re-read the row once, retry once, then `blocked` and say which account (E-mail only).
+
 ## Step 3 — Run each case
 
 Rules, environment and recording: [references/video-evidence.md](references/video-evidence.md). Execution rules (real UI steps, Expected per step, no shortcut through an API): same as Helix execute flow.
@@ -121,7 +131,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty. MUST title it `[Project][Area][Feature] <what is wrong>` (Step 4B.4).
 - MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
-- MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
+- MUST take test accounts from the `Account Test` tab (Dev rows, by Role) and MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
 - MUST NOT edit TCs or the plan here (the only sheet write is column K). A TC that looks wrong → report it, route to `/tc-pyr xxx update`.
 - The only Jira comment from this skill is the Step 4A pass comment, in a Success info panel. No other comment.
 - If the run starts to take long, say how many cases are done / left in one line; do not narrate each step.
@@ -152,4 +162,4 @@ Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] Public report link opens; pass comment posted once in the exact format inside a Success info panel (read back); card is Done only if every case passed.
 - [ ] Failed cases: the user was shown the failed-only link and answered before any bug; each bug has Sprint, Parent, an empty Description and the link by Priority (Low / Medium `Relates to`, High / Highest `Blocks`); Qase status + actual result (bug link, plus mp4 for High / Highest) match the table; the story is Block only for High / Highest.
 - [ ] Blocked / skipped cases were asked about; unanswered ones are reported as `ไปเทสเอง` and the card is still Testing.
-- [ ] No secret in any video, result or file.
+- [ ] Accounts came from `Account Test` (Dev rows, matched by Role); no secret or password in any video, result or file.
