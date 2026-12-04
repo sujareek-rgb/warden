@@ -88,6 +88,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
    - `บัคจริง` → open a bug (below). No answer → treat as unresolved: no bug, no Jira change, tell the user to check it themselves, card stays in **Testing**.
 3. **Priority first.** Per `บัคจริง` case, settle the bug's Priority (Low / Medium / High / Highest) from the impact; propose one in the question above and let the user correct it. Priority decides link, Qase status and story status (table below).
 4. **Open the bug** with Helix `create-bug-workflow` (its own confirm-before-create still applies). **Leave the Description empty**: no description text in the bug (title, Priority, Sprint, Parent and the link only; steps / evidence live in the Qase result). Always set:
+   - **Title** = `[<Project>][<Area>][<Feature>] <what is wrong>`. `<Project>` = `NCBS` (or `UCBS` for the UCBS site). Then 1-2 more brackets, outer to inner, as the Qase suite / ticket names them (e.g. `[Admin][User Management]`, `[Security/Auth]`, `[Credits and Grades]`, `[Register][Learner]`). No space between brackets, one space before the text. The text is one line of the observed wrong behaviour in Thai (ticket terms, UI labels in quotes, error codes stay exact), e.g. `[NCBS][Admin][User Management] ระบบไม่สามารถค้นหาข้อมูลด้วย 'ชื่อผู้ใช้งาน' ได้`, `[NCBS][Security/Auth] Register Learner ไม่ได้ API sign-up ตอบกลับ 500 Internal Server Error`. No `Bug:` / `[Bug]` prefix, no ticket key, no expected-result sentence.
    - **Sprint** = the current sprint: the card's own sprint if it is active, otherwise the active sprint of the card's board. Cannot tell → ask.
    - **Parent** = the epic that fits the bug best (default: the card's own epic). Not sure → ask.
    - **Link work** and **Qase status** by Priority:
@@ -117,7 +118,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST NOT mark a case passed without running its steps.
 - MUST ask about every blocked / skipped case whose cause is unknown; no answer = skip it, tell the user to test it by hand, leave the card in Testing.
 - MUST show the failed-only dashboard link and ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` before opening any bug. Never open a bug on your own.
-- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty.
+- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty. MUST title it `[Project][Area][Feature] <what is wrong>` (Step 4B.4).
 - MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NOT write the token or any password in Qase, Drive, video, repo or chat.
