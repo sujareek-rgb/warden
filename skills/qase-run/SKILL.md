@@ -113,7 +113,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 
 ## Rules
 
-- MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none, e.g. prototype only: `Prototype: <screen>`). Same text in chat, gate and any post. Never ask an unlabelled question.
+- MUST start every question to the PO or anyone else with its source label: `AC_xx:`, `EC_xx:` or `Business Rule: <name>` (several sources: list each; none: do not ask, the ticket is the only source). Same text in chat, gate and any post. Never ask an unlabelled question.
 - MUST run only steps a QA can do with the UI and DevTools. A case whose step needs the database is `blocked` with the reason; never skip the step or reach the DB. Report it for `/tc-pyr xxx update`.
 - MUST update column K `Test Status` of the Drive TC sheet from the Qase results (Step 3b), only that column, rows matched by Test Title.
 - MUST set the run's milestone to the one matching the story's sprint (`S<NN>` → `Sprint <N>`) when creating it.
@@ -122,6 +122,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST put the Drive mp4 link of the file just uploaded into the actual result (comment) of every case that was run.
 - MUST NOT delete or overwrite an earlier video: a repeat run adds `(1)`, `(2)` … to the file name.
 - MUST NOT mark a case passed without running its steps.
+- MUST judge every result against the TC's Expected Result (which comes from the ticket) and never against the prototype (illustration only, team decision).
 - MUST ask about every blocked / skipped case whose cause is unknown; no answer = skip it, tell the user to test it by hand, leave the card in Testing.
 - MUST show the failed-only dashboard link and ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` before opening any bug. Never open a bug on your own.
 - MUST open every bug through `/pyr-bug-report` (Sprint, Parent, empty Description, title format, link by Priority all live there).

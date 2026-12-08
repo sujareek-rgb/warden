@@ -6,7 +6,7 @@ Claude skills for QA test-case prep, one skill per project.
 |---|---|
 | `/tc-pyr xxx` | Prepare TCs for **PYR-xxx**: write TCs, show an HTML draft and wait for Approve, then create them in Qase (Pyrite), build the Qase Test plan `PYR-xxx <ticket name>`, fill the Drive TC sheet and tracking sheet |
 | `/tc-pyr xxx update` | `updateTCSheet`: sync all, in order: Qase TCs → Test plan → Drive sheet → tracking sheet |
-| `/tc-pyr xxx review` | Review TCs against the prototype (layout and flow) and the ticket (all wording), plus the PYR rules then proposes fixes and, on Approve, updates Qase TC, Test plan, Drive sheet and tracking sheet |
+| `/tc-pyr xxx review` | Review TCs against the ticket details (the prototype is not used), plus the PYR rules then proposes fixes and, on Approve, updates Qase TC, Test plan, Drive sheet and tracking sheet |
 | `/tc-pyr xxx run` | Manual execution from the TC sheet |
 | `/qase-run xxx` | Run the Qase Test plan of PYR-xxx: Test run named like the plan, one mp4 per case (named by Test Title) on Drive, link in each actual result |
 | `/test-task xxx` | Test card PYR-xxx by AC/EC: short plan table, **Approve**, mp4 per AC_xx / EC_xx, Jira comment (mp4 links), move card Done / In Progress |
@@ -21,8 +21,8 @@ TC review for OLS, or without PYR rules: Helix `/tc-review`.
 
 ### `/tc-pyr xxx` — create TCs for PYR-xxx
 1. Read the ticket from Jira (AC/EC, business rules, details).
-2. **Ticket review**: compare the ticket with the prototype for layout and flow (Figma / PRD only if linked; absent means absent). **All button names and UI text come from the ticket only**; the prototype is a rough picture for developers, not a wording source. **Scope check**: AC/EC listed in the ticket section "ไม่อยู่ใน ticket นี้:", items whose behavior the details give to another card (a named `PYR-yyy`), and items only the database could show (QA has no DB access) are cut (no TC, no question; shown as FYI `ตัดแล้ว` lines); AC/EC beyond the ticket become questions for the PO, each starting with its AC/EC.
-3. Write the TCs (Helix `tc-fe-prep-workflow` / `tc-api-prep-workflow`) with the PYR rules. **Every TC is runnable by QA with the UI and DevTools only** (no DB step, visible Expected Result). `scripts/check_tc.py` lints the draft before the gate. Button names and UI text come from the ticket only; the prototype only guides layout and flow. A button the ticket does not name becomes a question for the PO, not a name borrowed from the prototype.
+2. **Ticket review**: the ticket is the only source (PO + team decision); the prototype is an illustration only and is never opened or compared; Figma / PRD only if linked, absent means absent. **All button names and UI text come from the ticket only.** **Scope check**: AC/EC listed in the ticket section "ไม่อยู่ใน ticket นี้:", items whose behavior the details give to another card (a named `PYR-yyy`), and items only the database could show (QA has no DB access) are cut (no TC, no question; shown as FYI `ตัดแล้ว` lines); AC/EC beyond the ticket become questions for the PO, each starting with its AC/EC.
+3. Write the TCs (Helix `tc-fe-prep-workflow` / `tc-api-prep-workflow`) with the PYR rules. **Every TC is runnable by QA with the UI and DevTools only** (no DB step, visible Expected Result). `scripts/check_tc.py` lints the draft before the gate. Everything comes from the ticket only, never the prototype. A button the ticket does not name becomes a question for the PO.
 4. **HTML draft** opens for review: TCs, mismatches, a "ต้องถาม PO" section. Reply **Approve** or **แก้ไข**. Nothing is written before Approve.
 5. On Approve: Qase TCs → Qase Test plan `PYR-xxx <ticket name>` → Drive TC sheet → tracking sheet.
 6. **Jira web link:** every TC file of the ticket is added to the Jira card as a **Web link**; link text = the file name exactly. A URL already linked is skipped, so no duplicates. Shown in the HTML gate and covered by the Approve.
@@ -30,7 +30,7 @@ TC review for OLS, or without PYR rules: Helix `/tc-review`.
 8. **Question comment:** if PO questions are still open, it asks `comment ใน Jira ไหม?`. ใช่ → a Jira comment that tags the PO and lists the questions as short bullets (each starting with its AC/EC) and a Discord post in the question channel: `<PO> มี comment <Jira comment link>`. ไม่ → nothing is posted.
 
 ### `/tc-pyr xxx review` — review the TCs
-- Checks the TCs against the **prototype for layout and flow** and against the **ticket for all wording** (button names, UI text) and rules, plus PYR format rules and the Test plan.
+- Checks the TCs against the **ticket** (behavior, wording, rules, scope; the prototype is not used), plus PYR format rules and the Test plan.
 - Reports Good vs Need Improve in chat. The review itself writes nothing.
 - If some findings are fixable, it drafts the fixes in an HTML and asks once: **update everywhere?** On Approve it updates all four places (same as `update`), so no separate `update` is needed afterwards. Findings that need the PO are listed, never applied.
 - **Sign-off (after Approve):** sets the `Summary` tab column F of the ticket's row and the Jira card field **TC Status** to `QA-REVIEWED`, replies `Passed` in the ticket's existing Discord thread (QA channel). The exact message is shown in the HTML gate before posting. Posted through the browser; if Chrome or Discord is not reachable, the message is given as text to paste.
@@ -48,7 +48,6 @@ Use `update` for TC changes that do **not** come from `review`. Most common firs
 | | `review` | `update` |
 |---|---|---|
 | Purpose | Check the whole TC set for quality | Sync a change you already know about |
-| Walks every TC in the prototype | Yes | No |
 | Updates the four places | Yes, after Approve (when there are fixable findings) | Yes, after Approve |
 | Use after the other | Never needed | Never needed after an approved review |
 
@@ -180,7 +179,7 @@ Videos need `ffmpeg` and Playwright installed locally (`brew install ffmpeg`).
 
 ## Pyrite prototype login
 
-`tc-pyr` compares each ticket with the Pyrite prototype. The URL and username live in the Tracking sheet `Config` tab (`PROTOTYPE_URL`, `PROTOTYPE_USER`). The password stays on your machine only; ask the team for it and never paste it in chat, sheet, Jira or this repo.
+The Pyrite prototype is an illustration for the team to look at. `tc-pyr` does not use it as a source (the ticket is the only source) and never opens it on its own. The URL and username live in the Tracking sheet `Config` tab (`PROTOTYPE_URL`, `PROTOTYPE_USER`). The password stays on your machine only; ask the team for it and never paste it in chat, sheet, Jira or this repo.
 
 ```bash
 touch ~/.config/pyr-prototype.env && chmod 600 ~/.config/pyr-prototype.env

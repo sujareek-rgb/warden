@@ -56,6 +56,7 @@ After the bug exists, `POST /result/Pyrite/{run_id}` again for the case (latest 
 - MUST title it `[Project][Area][Feature] <what is wrong in Thai>`.
 - MUST set Sprint (current) and Parent (best-fit epic, ask if unsure).
 - MUST link by Priority: Low / Medium → `Relates to`, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks`, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
+- MUST judge "wrong" against the ticket details and the TC's Expected Result only, never against the prototype (illustration only, team decision).
 - MUST NOT create a second bug for the same case.
 - MUST NEVER edit the account file / `Account Test` tab; MUST NOT write the token or any password in Jira, Qase, Drive or chat.
 - MUST NOT edit TCs or the plan (the only sheet write is column K).

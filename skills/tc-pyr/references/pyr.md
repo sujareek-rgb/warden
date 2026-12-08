@@ -6,7 +6,7 @@ Applies to every ticket with key `PYR-xxx`. Used by the `tc-pyr` skill.
 - Qase project: https://app.qase.io/project/Pyrite — API project code is `Pyrite` (not `PYR` / `PYRITE`).
 - Qase API token: read from the environment variable `QASE_API_TOKEN` (each person creates their own; setup in this repo's README, section "Qase token"). Send it as header `Token: $QASE_API_TOKEN`. Never print, copy or store the value anywhere (chat, sheet, Qase, Jira, repo). If the variable is empty or the API returns 401, tell the user to follow the README setup; do not ask them to paste the token.
 - Tracking sheet ("Pyrite QA"): the one entry point. Its link is team-private and is NOT stored in this public repo. Each person gives it once; keep it in your own memory or local notes. If it is missing, ask once and remember it.
-- Prototype: URL and username are in the `Config` tab of the Tracking sheet (keys `PROTOTYPE_URL`, `PROTOTYPE_USER`). The **password is never written in the repo, sheet, Qase, Jira or chat**: read it from the environment variable `PYR_PROTOTYPE_PASSWORD` (setup in this repo's README, section "Pyrite prototype login"). If a key or the variable is missing, ask once (never ask for the password in chat; point to the README).
+- Prototype: **not a source** (team decision). Never opened, compared or cited by this skill; the `PROTOTYPE_*` keys in `Config` and the `PYR_PROTOTYPE_PASSWORD` login stay set up for people to look at it by hand. The password is never written in the repo, sheet, Qase, Jira or chat (setup in this repo's README, section "Pyrite prototype login"). See "Ticket review".
 - Drive output folder and TC sheet template: read them from the `Config` tab of the Tracking sheet (columns: Key, Value; keys `DRIVE_FOLDER` and `TC_TEMPLATE`). If the tab or a key is missing, ask once; never guess a link.
 
 ## Create-TC flow
@@ -33,6 +33,7 @@ Part of create (SKILL.md step 9), after the Drive sheet and tracking row exist a
 ## Drive TC sheet format
 Applies to every TC sheet this skill creates or updates (create, `update`, `updateTCSheet`, review fixes). The template (`TC_TEMPLATE`) keeps its colors, borders, header text, the 15 columns and the dropdowns (Test Case Type, Test Status, PO/BA - TC Review Status); the settings below replace its wrapping and set the widths. Apply them to the whole used range (header row and every TC row), in one `batchUpdate`, after the rows are written:
 
+- **Column K `Test Status` and column M `Remark`: always empty (team rule).** When this skill writes TC rows (create, `update`, `updateTCSheet`, review fixes) it leaves K and M truly blank: no value, no `null` text, no `TO DO`, no `-`, no note, no mark, in every row. A K value the template or an earlier write left behind is cleared on rows this skill writes. K is filled only later by `/qase-run` (Step 3b, from the Qase results); M is never written by any skill. Read K and M back once after writing: every TC row shows both empty (the K dropdown stays on the cell).
 - **Font:** `Calibri`, size `10` on every cell (header included), as in the template. Header bold; body not bold.
 - **Text wrapping:** `WRAP` on every cell, header and body. (The template's body rows are `OVERFLOW_CELL`: change them.)
 - **Alignment:** every row vertical `TOP`; header horizontal `CENTER`. Body horizontal `CENTER` for `Test Case Type`, `QA Owner` and `PO/BA - TC Review Status`; everything else left.
@@ -61,32 +62,31 @@ Applies to every TC sheet this skill creates or updates (create, `update`, `upda
 - **Check before reporting:** read the font, wrap and widths back from one header cell, one body row and the column metadata, and say in the report `Calibri 10, wrap, widths set` or what differs. Row heights are estimates when set by hand: say so.
 
 ## Ticket review (before writing TCs)
-Early PYR tickets have a **prototype** instead of Figma. **The prototype is a rough picture for developers** (how the pages look and flow), not a wording source.
+**Source rule (decided by the PO and the whole team): the ticket details are the only source of truth** for behavior, rules, flow, wording and scope. The Pyrite **prototype is an illustration only** (it gives a picture to the team); the UI Figma will follow later as an improvement. So the skill **never opens, walks, compares or cites the prototype**: no finding, no question, no "from prototype" mark, no "ticket vs prototype" mismatch. A screen detail that only the prototype shows does not exist for the TCs.
 
-**Wording rule (always):** every button name, and every other UI text (labels, messages, headings), comes **from the ticket only**. Never copy wording from the prototype into a TC. A different wording in the prototype is **not** a mismatch and is not reported. If the ticket does not name a button or text that a TC needs, do not borrow it from the prototype: describe the action in the ticket's own words and list it as a question for the PO (`ticket ไม่ระบุชื่อปุ่ม …`).
+**Wording rule (always):** every button name, and every other UI text (labels, messages, headings), comes **from the ticket only**, exactly as the ticket writes it. If the ticket does not name a button or text that a TC needs, describe the action in the ticket's own words and list it as a question for the PO (`ticket ไม่ระบุชื่อปุ่ม …`).
 
-Review the ticket against what exists:
+Review the ticket itself:
 
-1. **Prototype (always)**: open it in a headless browser, log in with `PYR_PROTOTYPE_USER` / `PYR_PROTOTYPE_PASSWORD`, walk the screens the ticket touches. Compare each AC/EC with the prototype for **layout and flow only**: which screens exist, their order, which fields / buttons / states are present and where. Ignore its wording.
-2. **Figma / PRD**: if the ticket links one, review against it as usual. If it does not, it is absent: do not ask, record "no Figma" / "no PRD" in the pre-draft review and Remark.
-3. **Findings**: list every mismatch in layout / flow / presence of elements as `ticket says` vs `prototype shows` (screen, element) (never wording), plus anything in the prototype the ticket does not mention and anything in the ticket the prototype lacks. Never silently pick one side.
-4. **Source of truth for TCs**: ticket AC/EC first, and the ticket alone for all wording. A TC for behavior that only the prototype shows is marked "from prototype" in Remark. An open mismatch is shown in the HTML review gate for the user to decide; do not ask separately.
-5. The prototype is not the test environment. Execution uses the testing env in the `Config` tab / memory, not the prototype.
-6. Never print, store or screenshot the password. Do not attach prototype screenshots that show the login form.
+1. **Ticket (always)**: read the description, AC/EC, business rules, notes and links. Flow, step order and which elements exist also come from the ticket. Detail the ticket does not give is a gap, not something to fill from the prototype.
+2. **Figma / PRD**: if the ticket links one, review against it as usual. If it does not, it is absent: do not ask, record "no Figma" / "no PRD" in the pre-draft review only (never in the sheet). Figma that disagrees with the ticket: list it as a mismatch for the PO, do not pick a winner.
+3. **Findings**: list gaps inside the ticket: AC/EC that contradict each other, a rule without a value or limit, a button or text the ticket does not name, an AC/EC with no way to see the result. Each is a question for the PO starting with its AC/EC / Business Rule label. Never fill a gap from the prototype or from a guess.
+4. **Source of truth for TCs**: the ticket AC/EC and details alone. An open gap is shown in the HTML review gate for the user to decide; do not ask separately.
+5. Execution uses the testing env in the `Config` tab / memory.
 
 ### Scope check (AC/EC outside this ticket)
 Every PYR ticket has a section titled **"ไม่อยู่ใน ticket นี้:"**. It lists work that belongs to other cards. Before writing TCs, check every AC and EC:
 
 1. Read that section. Missing section → say so in one line and check scope from the summary and description only.
-2. **Listed items are cut, no questions.** An AC/EC that matches an item in "ไม่อยู่ใน ticket นี้:" gets **no TC**, is **not** asked about and is **not** written in the Remark. Show one FYI line in the HTML gate: `ตัดแล้ว: AC_03 (ของ PYR-xxx)`. If only part of an AC/EC matches, keep the in-scope part and cut the rest.
-2b. **Other cards named in the details are cut too.** Any sentence in the description, AC/EC, business rules or notes that names another card (a `PYR-xxx` other than this ticket, or a link to another Jira card) is treated like an item under "ไม่อยู่ใน ticket นี้:": that behavior belongs to the other card. No TC, no question, not in the Remark. Show one FYI line in the HTML gate: `ตัดแล้ว: <ย่อ> (อ้าง PYR-yyy)`. Cut only the part about the other card; this ticket's own behavior in the same sentence stays. A mention that is only context ("ดูเพิ่ม PYR-yyy", "ต่อจาก PYR-yyy") cuts nothing. `scripts/check_tc.py` fails any drafted TC that names another PYR key.
+2. **Listed items are cut, no questions.** An AC/EC that matches an item in "ไม่อยู่ใน ticket นี้:" gets **no TC**, is **not** asked about and is **not** written in the sheet. Show one FYI line in the HTML gate: `ตัดแล้ว: AC_03 (ของ PYR-xxx)`. If only part of an AC/EC matches, keep the in-scope part and cut the rest.
+2b. **Other cards named in the details are cut too.** Any sentence in the description, AC/EC, business rules or notes that names another card (a `PYR-xxx` other than this ticket, or a link to another Jira card) is treated like an item under "ไม่อยู่ใน ticket นี้:": that behavior belongs to the other card. No TC, no question, not in the sheet. Show one FYI line in the HTML gate: `ตัดแล้ว: <ย่อ> (อ้าง PYR-yyy)`. Cut only the part about the other card; this ticket's own behavior in the same sentence stays. A mention that is only context ("ดูเพิ่ม PYR-yyy", "ต่อจาก PYR-yyy") cuts nothing. `scripts/check_tc.py` fails any drafted TC that names another PYR key.
 3. **Beyond scope (not listed).** An AC/EC that is not in that section but describes behavior, screen or flow that the ticket's summary and description do not cover, or that obviously belongs to another feature, becomes a **question for the PO** (rule 4). It gets no TC until the user says include.
 4. **Every question names its AC/EC.** Each question is one short line that starts with the AC/EC it is about, and quotes the ticket's wording:
    - `AC_03: เกิน scope? <สั้นๆ> — ขอ PO ยืนยันว่าอยู่ในการ์ดนี้ไหม`
    - `EC_02: ticket ไม่ระบุชื่อปุ่ม … — ขอ PO ระบุ`
    A question that concerns no AC/EC starts with `Business Rule:` (or the ticket section it comes from). Never a question without that label.
 5. Questions go to the HTML gate under "ต้องถาม PO" (include / exclude per beyond-scope item). If any question is still open after sign-off, the skill asks whether to comment it in Jira (see "Question comment").
-6. Beyond-scope items the user excluded are recorded in the Remark of the TC sheet: `AC_03 excluded: ask PO`. If the PO later says it is in scope, add the TCs via `/tc-pyr xxx update`.
+6. Beyond-scope items the user excluded are not written in the sheet (Remark stays empty); they stay in the gate's FYI lines and the chat report (`AC_03 excluded: ask PO`). If the PO later says it is in scope, add the TCs via `/tc-pyr xxx update`.
 
 ## Qase Test plan
 Always. As soon as the ticket's TCs exist in Qase, put them in a Test plan. One plan per ticket; never one plan for several tickets.
@@ -112,9 +112,9 @@ Always. As soon as the ticket's TCs exist in Qase, put them in a Test plan. One 
 - **Test Title:** start with "ตรวจสอบ". Describe what is being checked only; never put the expected result in the title.
 - **Precondition and Test Data:** short sentences, one idea per line, no long explanations.
 - **Writing style (every TC field):** natural Thai, semi-formal. No special symbols or unusual characters (no emoji, arrows, decorative bullets, odd quotes or brackets used as decoration). Plain numbers and normal punctuation only.
-- **Wording source (create and review):** every button name and other UI text written in a TC (Title, Precondition, Test Data, Steps, Expected Result) is taken from the ticket only, exactly as the ticket writes it. The prototype supplies layout and flow only (which screens, in what order, which elements) and is never a wording source. If the ticket does not name a button or text, describe the action in the ticket's own words and add a `ticket ไม่ระบุชื่อปุ่ม …` line to "ต้องถาม PO" in the HTML gate; do not borrow the name.
+- **Wording source (create and review):** every button name and other UI text written in a TC (Title, Precondition, Test Data, Steps, Expected Result) is taken from the ticket only, exactly as the ticket writes it. The prototype is never a source (illustration only; see "Ticket review"). If the ticket does not name a button or text, describe the action in the ticket's own words and add a `ticket ไม่ระบุชื่อปุ่ม …` line to "ต้องถาม PO" in the HTML gate; do not borrow the name.
 - **Glossary:** English-term-first. Use the ticket's own wording (keep English where the ticket writes English: checkbox, badge, dropdown, permission, scope, role, account, login, tab, filter, status). Do not raise glossary-vs-ticket collisions as questions; still show the term table for information.
-- **No Figma / PRD link in the ticket = absent.** Do not ask for them. Record "no Figma / no PRD" in the pre-draft review and Remark. The prototype (see "Ticket review") is still compared with the ticket.
+- **No Figma / PRD link in the ticket = absent.** Do not ask for them. Record "no Figma / no PRD" in the pre-draft review only.
 
 ## QA-executable TCs (no DB access)
 QA cannot read or write the database. Every TC must be one a QA can run end to end with the app and the browser, and it is judged by what the user can observe (test behavior, not implementation).
@@ -123,7 +123,7 @@ QA cannot read or write the database. Every TC must be one a QA can run end to e
 - **Errors and rare states** are triggered from the browser (offline, block the request, narrow the window), not from the server side.
 - **Each step names** the account, the click and what to look at, in plain Thai a teammate can follow without asking.
 - **Test Data:** write the value or the kind of account as the ticket says. Never ask the PO for test data or accounts; the team has them.
-- **Only the DB can show it** (job, cron, log, migration, stored value with no screen or Network trace): no TC and no question. FYI line in the gate `ตัดแล้ว: AC_xx (ตรวจ DB ไม่ได้)`, and `AC_xx: ตรวจ DB ไม่ได้ (QA ไม่มีสิทธิ์)` in the Remark of the TC sheet.
+- **Only the DB can show it** (job, cron, log, migration, stored value with no screen or Network trace): no TC and no question. FYI line in the gate `ตัดแล้ว: AC_xx (ตรวจ DB ไม่ได้)` and in the chat report as `AC_xx: ตรวจ DB ไม่ได้ (QA ไม่มีสิทธิ์)`; nothing is written in the sheet.
 - Before the gate, write the drafted TCs to `PYR-xxx-tc-draft.json` (scratchpad) and run `python3 -I scripts/check_tc.py PYR-xxx <file>`. It enforces ID, Type order, Title, equal numbered counts, no `-`, no special symbol, no DB wording, no other card. Fix every line it prints; show the gate only when it says `clean`. `check_tc.py --selftest` proves it still fails on bad input.
 
 ## Discord thread link
@@ -175,38 +175,37 @@ Runs only from `/tc-pyr xxx review`, after the user's Approve (and after the fou
 4. Show the exact text of (3) in the sign-off gate, and **ask again right before posting** (discord-browser.md rule 1): the gate Approve does not allow the Discord post. Post nothing that was not shown and confirmed. Never post twice for the same ticket in one run.
 
 ## Review-TC overlay
-Used by `/tc-pyr xxx review` (Helix `tc-review-workflow` with this overlay). Review the TCs of one ticket against **the prototype for layout and flow, and the ticket for all wording and rules**, plus the PYR format rules. The review itself writes nothing and posts no Jira comment. Fixable findings become a fix proposal; after the user's explicit Approve the fixes are applied to **all four places** (Qase TC → Test plan → Drive sheet → tracking sheet, the `update` flow). Findings that need the PO are never applied.
+Used by `/tc-pyr xxx review` (Helix `tc-review-workflow` with this overlay). Review the TCs of one ticket against **the ticket details** (AC/EC, business rules, wording, scope), plus the PYR format rules. The prototype is **not** used (illustration only, team decision; see "Ticket review"). The review itself writes nothing and posts no Jira comment. Fixable findings become a fix proposal; after the user's explicit Approve the fixes are applied to **all four places** (Qase TC → Test plan → Drive sheet → tracking sheet, the `update` flow). Findings that need the PO are never applied.
 
 ### Sources and precedence
-1. **Prototype (primary for layout and flow).** Open it headless and log in as in "Ticket review". For which screens exist, their order, and which fields, buttons and states are present and where, the prototype wins over the ticket. It is a rough picture for developers.
-2. **Ticket (the only source for wording, and for rules).** Every button name and every other UI text (labels, messages, headings) is judged against the ticket only. Prototype wording is never a reference: a TC that uses the ticket's wording is correct even if the prototype shows other words, and a TC that copies prototype wording the ticket does not state is a finding. Business rules, limits, permissions and server-side or data rules also come from the ticket.
-3. **Figma / PRD**: review against them as usual if the ticket links them; absent = absent, never ask. Where they disagree with the prototype, list it as a mismatch, do not pick a winner.
+1. **Ticket (the only source)** for behavior, rules, flow, scope and every button name and UI text (labels, messages, headings). A TC that uses the ticket's wording is correct; a TC that uses wording the ticket does not state is a finding.
+2. **Figma / PRD**: review against them as usual if the ticket links them; absent = absent, never ask. Where they disagree with the ticket, list it as a mismatch, do not pick a winner.
+3. **Prototype**: never opened, never cited. Not a reference for any finding.
 4. Scope: a TC for an AC/EC that is listed in "ไม่อยู่ใน ticket นี้:", or whose behavior the ticket's details assign to another card (a named `PYR-yyy`), is a finding (cut it). A TC for a beyond-scope AC/EC without the user's include decision is a finding.
 
 ### What to check
-For every TC, walk its Test Steps in the prototype and compare:
-- **Steps doable**: each step can be done in the prototype in that order; the elements the step uses are present in the prototype (judge presence and place, not wording). Element names in the TC must match the ticket's wording.
-- **Expected Result** matches what the prototype shows or does in state and navigation, and uses the ticket's wording for any text.
-- **Test Data** is something the prototype accepts or rejects as the TC says.
-- **Coverage**: every flow, field, state and message case in the prototype for this ticket has a TC; every in-scope AC/EC has a TC.
+For every TC, compare it with the ticket:
+- **Steps**: follow the AC/EC in a doable order; every element a step uses is named as the ticket names it.
+- **Expected Result** matches what the AC/EC says, with the ticket's wording for any text.
+- **Test Data** matches the values, limits and rules the ticket gives.
+- **Coverage**: every in-scope AC/EC and business rule has a TC.
 - **Format** (PYR rules above): ID `TC-01`, Type values and order, equal Test Data / Step / Expected counts, no `-`, English terms per ticket, Title starts with "ตรวจสอบ" with no expected result in it, short Precondition and Test Data, plain semi-formal wording with no special characters.
 - **QA-executable**: no step or Expected Result needs the database or a server-side action; every step is a UI / DevTools action and every Expected is visible ("QA-executable TCs"). Run `scripts/check_tc.py` on the TCs as a first pass.
 - **Plan**: the ticket's Qase Test plan exists once, is titled `PYR-xxx <ticket name>`, and holds exactly the ticket's cases; Qase cases, sheet and tracking row match.
 
 ### Findings
-Classify each finding, one line each, with sources quoted:
+Classify each finding, one line each, with the ticket text quoted:
 
 | Class | Meaning | Fix |
 |---|---|---|
-| TC vs prototype | The TC contradicts or cannot be done in the prototype's layout or flow | Change the TC to follow the prototype |
-| Wording | A TC button name or UI text differs from the ticket, or is copied from the prototype and not stated in the ticket | Change the TC to the ticket's wording; if the ticket is silent, ask the PO |
-| Prototype vs ticket | Prototype and ticket disagree on layout, flow or presence of elements (never wording) | Not a TC defect. List for the PO. TC follows the prototype and Remark records the mismatch |
-| Coverage gap | Prototype or AC/EC behavior has no TC | Add a TC |
-| Not in prototype | TC covers something the prototype does not show | Keep only if the ticket states it as a rule the prototype cannot show; otherwise ask the PO |
-| Cannot verify | The prototype cannot reach that state (e.g. server error) | Not a defect; say it was not checked against the prototype |
-| Not QA-executable | A step or Expected needs the DB or cannot be done by QA with UI / DevTools | Rewrite to a visible check; if only the DB can show it, cut the TC and note it in Remark. Never a PO question |
+| TC vs ticket | The TC contradicts the AC/EC, a rule or a value in the ticket | Change the TC to follow the ticket |
+| Wording | A TC button name or UI text differs from the ticket, or is not stated in the ticket | Change the TC to the ticket's wording; if the ticket is silent, ask the PO |
+| Coverage gap | An in-scope AC/EC or rule has no TC | Add a TC |
+| Not in ticket | A TC covers something the ticket does not state | Cut it, or ask the PO if it may be a missing AC/EC |
+| Ticket unclear | The ticket is silent, contradicts itself or gives no value | Not a TC defect. List for the PO; the TC keeps the ticket's own words |
+| Not QA-executable | A step or Expected needs the DB or cannot be done by QA with UI / DevTools | Rewrite to a visible check; if only the DB can show it, cut the TC and say so in the report. Never a PO question |
 | Format / plan | Breaks a rule in "TC format rules" or the plan rules | Fix as the rule says |
 
-**Source label on every question.** Every question to the PO or anyone else (class "Prototype vs ticket", "Not in prototype", "Wording" where the ticket is silent, open scope items, anything else needing an answer) starts with the label of the ticket item it comes from: `AC_03:`, `EC_02:` or `Business Rule:` (name the rule, e.g. `Business Rule: จำกัด 5 ครั้ง`). The label goes first, then the short question; the same text is used in the chat report and the HTML sign-off gate. If the question comes from several items, list each label. If it comes from none of them (e.g. prototype only), write `Prototype:` and name the screen. Never post an unlabelled question.
+**Source label on every question.** Every question to the PO or anyone else (class "Ticket unclear", "Not in ticket", "Wording" where the ticket is silent, open scope items, anything else needing an answer) starts with the label of the ticket item it comes from: `AC_03:`, `EC_02:` or `Business Rule:` (name the rule, e.g. `Business Rule: จำกัด 5 ครั้ง`). The label goes first, then the short question; the same text is used in the chat report and the HTML sign-off gate. If the question comes from several items, list each label. Never post an unlabelled question.
 
-Each finding: TC ID, the quoted TC text, `prototype shows` (screen and element) for layout and flow findings, and the ticket quote for every wording finding. Report **Good** vs **Need Improve** as the Helix workflow does, with counts per class; keep it short. Never rewrite a TC silently to make it pass; every change goes through the Approve gate.
+Each finding: TC ID, the quoted TC text, and the ticket quote it is judged against. Report **Good** vs **Need Improve** as the Helix workflow does, with counts per class; keep it short. Never rewrite a TC silently to make it pass; every change goes through the Approve gate.
