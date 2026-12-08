@@ -108,24 +108,8 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
    - `ต้องการข้อมูลเพิ่ม` → ask what is needed, get the answer, re-run the case (step 3), update its result.
    - `ไม่ใช่บัค` → re-run the case once with the user's correction, update its result.
    - `บัคจริง` → open a bug (below). No answer → treat as unresolved: no bug, no Jira change, tell the user to check it themselves, card stays in **Testing**.
-3. **Priority first.** Per `บัคจริง` case, settle the bug's Priority (Low / Medium / High / Highest) from the impact; propose one in the question above and let the user correct it. Priority decides link, Qase status and story status (table below).
-4. **Open the bug** with Helix `create-bug-workflow` (its own confirm-before-create still applies). **Leave the Description empty**: no description text in the bug (title, Priority, Sprint, Parent and the link only; steps / evidence live in the Qase result). Always set:
-   - **Title** = `[<Project>][<Area>][<Feature>] <what is wrong>`. `<Project>` = `NCBS` (or `UCBS` for the UCBS site). Then 1-2 more brackets, outer to inner, as the Qase suite / ticket names them (e.g. `[Admin][User Management]`, `[Security/Auth]`, `[Credits and Grades]`, `[Register][Learner]`). No space between brackets, one space before the text. The text is one line of the observed wrong behaviour in Thai (ticket terms, UI labels in quotes, error codes stay exact), e.g. `[NCBS][Admin][User Management] ระบบไม่สามารถค้นหาข้อมูลด้วย 'ชื่อผู้ใช้งาน' ได้`, `[NCBS][Security/Auth] Register Learner ไม่ได้ API sign-up ตอบกลับ 500 Internal Server Error`. No `Bug:` / `[Bug]` prefix, no ticket key, no expected-result sentence.
-   - **Sprint** = the current sprint: the card's own sprint if it is active, otherwise the active sprint of the card's board. Cannot tell → ask.
-   - **Parent** = the epic that fits the bug best (default: the card's own epic). Not sure → ask.
-   - **Link work** and **Qase status** by Priority:
-
-     | Priority | Link work item (bug → story) | Qase case status | Actual result in Qase | Story `PYR-xxx` |
-     |---|---|---|---|---|
-     | Low / Medium | `Relates to` the story | `passed`, or `passed with minor issue` if that status exists in Qase | bug link | not Block; follows Step 4A (see 6) |
-     | High / Highest | `Blocks` the story | `failed` | bug link + Drive mp4 link (the `.mp4` of the failing run) | transition to **Block** |
-
-     Check the exact link type name with `getIssueLinkTypes` before linking; no type named `Relates to` / `Blocks` → ask, never pick another.
-   One bug per real failure; never a second bug for the same case.
-5. **Update the Qase result** of the case after the bug exists (`POST /result/Pyrite/{run_id}` again, latest wins): status per the table, actual result = what was seen + bug link on its own line (+ the mp4 link on its own line for High / Highest; for Low / Medium keep the mp4 link too if already there). Re-read it once. Update column K of the Drive TC sheet to match (Step 3b: `passed` → `PASSED`, `failed` → `FAILED`).
-6. **Close the story.**
-   - Any High / Highest bug → transition `PYR-xxx` to **Block** (the transition named Block / Blocked). No pass comment while such a bug is open.
-   - Only Low / Medium bugs (every other case passed, none skipped / blocked) → no Block; those cases count as passed for Step 4A (public report, pass comment, Done). The bug links stay on the story via `Relates to`.
+3. **Open the bug with `/pyr-bug-report xxx <bug seen>`** (a separate skill: it owns Priority, title format, empty Description, Sprint, Parent, link type by Priority, Qase result + column K update, and the Block transition). Hand it the story, run id, the case, what was seen, and the mp4 link. Rules summary: Low / Medium → `Relates to`, Qase `passed` (or `passed with minor issue`), story NOT Block; High / Highest → `Blocks`, Qase `failed`, bug link + mp4, story to **Block**.
+4. **Close the story** after the bug skill returns: any High / Highest bug → story in **Block**, no pass comment. Only Low / Medium bugs, every other case passed, none skipped / blocked → those cases count as passed for Step 4A (public report, pass comment, Done).
 
 ## Rules
 
@@ -140,8 +124,7 @@ Runs after Step 3b, once every case has a result or was resolved in "Blocked / s
 - MUST NOT mark a case passed without running its steps.
 - MUST ask about every blocked / skipped case whose cause is unknown; no answer = skip it, tell the user to test it by hand, leave the card in Testing.
 - MUST show the failed-only dashboard link and ask `บัคจริงไหม หรือต้องการข้อมูลเพิ่มเพื่อทดสอบ?` before opening any bug. Never open a bug on your own.
-- MUST set Sprint (current), Parent (best-fit epic, ask if unsure) on every bug and leave its Description empty. MUST title it `[Project][Area][Feature] <what is wrong>` (Step 4B.4).
-- MUST link by Priority: Low / Medium → `Relates to` the story, Qase `passed` (or `passed with minor issue`), bug link in the actual result, story NOT moved to Block. High / Highest → `Blocks` the story, Qase `failed`, bug link + Drive mp4 link in the actual result, story moved to Block.
+- MUST open every bug through `/pyr-bug-report` (Sprint, Parent, empty Description, title format, link by Priority all live there).
 - MUST move the card to Done only when every case passed and none was skipped / blocked.
 - MUST NEVER edit the account file / `Account Test` tab: read only, no write of any kind.
 - MUST plan ThaID use before running (count, order, reuse, ask when short) and MUST NOT burn a second ThaID on a rerun without asking.
