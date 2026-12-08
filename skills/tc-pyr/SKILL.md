@@ -62,7 +62,7 @@ Read [references/pyr.md](references/pyr.md). Its rules override the generic Heli
    - the **fix proposal**, only if some finding is fixable by changing TCs: improved TCs per the findings (TC vs ticket, wording, coverage gap, not in ticket, format / plan), changed / added / removed rows marked with their finding. Findings that need the PO (ticket unclear, open "not in ticket", "ต้องถาม PO") are listed, not changed. **Every question starts with its source label** (`AC_xx:`, `EC_xx:` or `Business Rule: <name>`; profile "Findings"), in the chat report and the gate.
    - the **sign-off actions** with the Summary column F, the Jira `TC Status`, and the exact text that will be posted (profile "Review sign-off"): the Discord reply `Passed`.
    Ask once: `Approve / แก้ไข?`
-   - **Approve** → in this order, stopping at the first failure and saying which step failed: (a) if there are fixes, Step 3 for all four places; (b) Summary column F = `QA-REVIEWED`; (c) Jira card field `TC Status` = `QA-REVIEWED`; (d) reply `Passed` in the ticket's existing Discord thread. Do not ask again.
+   - **Approve** → in this order, stopping at the first failure and saying which step failed: (a) if there are fixes, Step 3 for all four places (the Drive rows keep K `Test Status` and M `Remark` empty: never write either, not even `TO DO` or a note about the fix); (b) Summary column F = `QA-REVIEWED`; (c) Jira card field `TC Status` = `QA-REVIEWED`; (d) reply `Passed` in the ticket's existing Discord thread. Do not ask again.
    - **แก้ไข** → change the draft, regenerate the HTML, ask again.
    - No approval = no write and no post.
 7. Report in a few lines: what was updated (four places if fixes), column F, Jira `TC Status`, the Discord `Passed` reply (link), open PO questions.
@@ -73,7 +73,7 @@ Read [references/pyr.md](references/pyr.md). Its rules override the generic Heli
 
 1. **Qase TCs** — change / add / remove cases in place (same ids; reorder by overwriting slots, never delete + recreate).
 2. **Qase Test plan** `PYR-783 <ticket name>` — re-sync cases and title; verify count.
-3. **Drive TC sheet** — same rows, IDs renumbered `TC-01…` after sorting; re-apply the profile "Drive TC sheet format" (font, wrap, widths, row heights).
+3. **Drive TC sheet** — same rows, IDs renumbered `TC-01…` after sorting; re-apply the profile "Drive TC sheet format" (font, wrap, widths, row heights). **Never write K `Test Status` or M `Remark`** (changed and added rows stay empty there, no note on what changed; a result `/qase-run` already put in K on an existing row is left as is).
 4. **Tracking sheet** — update the ticket's row (TC count, links, status).
 
 Finish with one report line per step. If one step fails, say which, and do not report done. Qase, plan, sheet and tracking row must end identical.
