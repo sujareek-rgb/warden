@@ -81,10 +81,11 @@ Create TCs with the OLS rules (Core / Edge, OLS glossary), `format` (move into t
 ## Layout
 
 ```
-skills/tc-pyr/   SKILL.md + references/{pyr,execute,discord-browser}.md + scripts/check_tc.py
+skills/tc-pyr/   SKILL.md + references/{pyr,sheet-format,signoff,review,execute,discord-browser}.md + scripts/check_tc.py   (pyr.md = core; the others load only at their step)
 skills/tc-ols/   SKILL.md + references/{ols,execute}.md
-skills/qase-run/ SKILL.md + references/video-evidence.md
-skills/test-task/ SKILL.md + references/video-evidence.md   (video-evidence.md copies must stay identical)
+skills/qase-run/ SKILL.md + references/video-evidence.md   (qase-run's own copy: recording + hygiene only)
+skills/pyr-bug-report/ SKILL.md
+skills/test-task/ SKILL.md + references/video-evidence.md
 skills/focus-target-update/ SKILL.md + references/discord-posting.md
 ```
 

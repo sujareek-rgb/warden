@@ -1,6 +1,6 @@
 # Video evidence (mp4 only)
 
-Shared rules for recording and storing test evidence. The same file ships in `qase-run` and `test-task`; keep both copies identical.
+Shared rules for recording and storing test evidence. `qase-run` has its own copy (recording and hygiene only, its own store rule).
 
 ## Environment
 - Headless only. Sequential runs, at most 2 workers. Do not use the claude-in-chrome extension (low-RAM machine).
