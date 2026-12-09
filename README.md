@@ -83,15 +83,15 @@ Create TCs with the OLS rules (Core / Edge, OLS glossary), `format` (move into t
 ```
 skills/tc-pyr/   SKILL.md + references/{pyr,sheet-format,signoff,review,execute,discord-browser}.md + scripts/check_tc.py   (pyr.md = core; the others load only at their step)
 skills/tc-ols/   SKILL.md + references/{ols,execute}.md
-skills/qase-run/ SKILL.md + references/video-evidence.md   (qase-run's own copy: recording + hygiene only)
-skills/pyr-bug-report/ SKILL.md
+skills/qase-run/ SKILL.md + references/{accounts,close,video-evidence}.md   (video-evidence: qase-run's own copy)
+skills/pyr-bug-report/ SKILL.md + references/write.md
 skills/test-task/ SKILL.md + references/video-evidence.md
 skills/focus-target-update/ SKILL.md + references/discord-posting.md
 ```
 
 ## Principles (pstack)
 
-`tc-pyr`, `qase-run` and `test-task` follow principles from [pstack](https://github.com/cursor/plugins/blob/main/pstack/README.md): test behavior not implementation, prove it works against the real artifact, boundary discipline, idempotent operations, encode lessons in structure (a script, not prose), subtract before you add, never block on the human. Each SKILL.md lists the rule and what enforces it. Check the TC draft yourself with `python3 skills/tc-pyr/scripts/check_tc.py --selftest`.
+`tc-pyr`, `qase-run` and `test-task` follow principles from [pstack](https://github.com/cursor/plugins/blob/main/pstack/README.md): test behavior not implementation, prove it works against the real artifact, boundary discipline, idempotent operations, encode lessons in structure (a script, not prose), subtract before you add, never block on the human. Each SKILL.md's Rules and QA closing name what enforces them. Check the TC draft yourself with `python3 skills/tc-pyr/scripts/check_tc.py --selftest`.
 
 ## Prerequisite: Helix
 
