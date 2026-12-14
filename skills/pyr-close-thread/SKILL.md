@@ -1,6 +1,6 @@
 ---
 name: pyr-close-thread
-description: Close the Discord thread we opened for one Pyrite ticket once a reviewer has replied `Passed`, `Approved` or `Reviewed` in it (`/pyr-close-thread 783` = PYR-783): find the thread, read its comments, close it only when such a reply exists, read it back. Use for /pyr-close-thread, "ปิดเธรด PYR-xxx", "ปิดเทรด". Do NOT use for creating the thread, posting the question or our own `Passed` reply (tc-pyr), bugs (pyr-bug-report), OLS or other projects.
+description: Close the Discord thread we opened for one Pyrite ticket once a reviewer has replied `Passed`, `Approved` or `Reviewed` in it (`/pyr-close-thread 783` = PYR-783): find the thread, read its comments, close it only when such a reply exists, read it back. Use for /pyr-close-thread, "ปิดเธรด PYR-xxx", "ปิดเทรด". Do NOT use for creating the thread, posting the question or our own review reply (tc-pyr), bugs (pyr-bug-report), OLS or other projects.
 argument-hint: "<number>   e.g. 783"
 metadata:
   proactive_triggers:
