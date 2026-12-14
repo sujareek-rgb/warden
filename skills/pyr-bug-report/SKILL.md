@@ -34,5 +34,6 @@ metadata:
 ## QA closing
 Follow Helix `references/qa-closing-shared.md`, plus:
 - [ ] No earlier bug; Description empty; title `[Project][Area][Feature] <Thai>`; Sprint and Parent set.
+- [ ] Root cause description filled with a likely cause (a guess is fine, "unknown" is not); browser version is the real one from the run, number only (`159.0.8154.59`).
 - [ ] Link type (`getIssueLinkTypes` checked), Qase status, actual result and column K match the table (read back).
 - [ ] Block only for High / Highest (read back).
