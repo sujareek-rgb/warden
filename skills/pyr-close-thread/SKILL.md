@@ -15,8 +15,9 @@ metadata:
 
 1. **Find the thread:** `Discord Thread` cell of the ticket's row on the `Summary` tab of the Tracking sheet. Empty or no row → stop and say so; never search for or close a thread by title alone.
 2. **Check it is ours:** open the thread in a new tab. The name must be `PYR-xxx …` and the starter message must be from the user's own account. Another person's thread → stop; never close it.
-3. **Read the comments** (page text). Look for a comment from someone **other than the user** whose text is `Passed`, `Approved` or `Reviewed` (any case, may carry a mention or a few words around it). Show the word, who wrote it and when.
+3. **Read the comments** (page text). Look for a comment from someone **other than the user** that contains `Passed`, `Approved` or `Reviewed` as a whole word (any case). The word may stand alone, be combined (`Reviewed passed`), or sit on the last line of a longer comment such as a list of TC fixes; read the whole comment, not only its first line. Show the word, who wrote it and when.
    - Found → go on. More than one → use the latest.
+   - A negation next to the word (`not passed`, `ไม่ผ่าน`, `ยังไม่ approved`) or `Failed` / `Rejected` in the same comment → do not close; show the comment and ask the user.
    - Not found → stop: `ยังไม่มีคอมเมนต์ Passed / Approved / Reviewed ในเธรด`, close nothing. The user's own comments and bot messages never count.
 4. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
 5. Report: reviewer, word, thread link, closed or not.
