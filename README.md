@@ -85,6 +85,7 @@ skills/tc-pyr/   SKILL.md + references/{pyr,sheet-format,signoff,review,execute,
 skills/tc-ols/   SKILL.md + references/{ols,execute}.md
 skills/qase-run/ SKILL.md + references/{accounts,close,video-evidence}.md   (video-evidence: qase-run's own copy)
 skills/pyr-bug-report/ SKILL.md + references/write.md
+skills/pyr-close-thread/ SKILL.md   (reuses tc-pyr discord-browser.md)
 skills/test-task/ SKILL.md + references/video-evidence.md
 skills/focus-target-update/ SKILL.md + references/discord-posting.md
 ```
