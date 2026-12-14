@@ -13,10 +13,11 @@ Every Discord write of `tc-pyr` (create thread, question post, `Passed` reply) g
 8. Before creating a thread, make it idempotent: the `Discord Thread` cell of the ticket's row, and the forum list of the QA channel, must not already hold a post titled `PYR-xxx …`. Found → show the link, create nothing.
 9. Leave the tab open, tell the user its position. Failure at any step → say which step, give the text as ready-to-paste, stop.
 
-## Create thread (QA channel is a Forum)
-1. Open `DISCORD_QA_CHANNEL`. Click **New Post**.
-2. Title = the thread name; body = the first message (reviewer mention first). Click **Post**.
-3. Verify and save the thread link (rule 7).
+## Create thread (QA channel is a text channel, proven 2026-12-14 on PYR-908)
+1. Open `DISCORD_QA_CHANNEL`. Click the **Threads** icon in the channel header, type `PYR-xxx` in "Search for Thread Name" and press Enter: a hit = thread exists (rule 8). No hit → click **Create Thread** / **Create**.
+2. The **New Thread** side panel opens: Thread Name field, then the starter message box. Use `find` refs for both (coordinates shift when new messages arrive). The message-box ref goes stale right after typing the name: re-run `find`, or click it from a fresh screenshot, then screenshot to confirm the caret is in the message box before typing (typing into the name field with shift+Enter shows "Starter Message is required"). The panel may keep an earlier unsent draft: clear each field with cmd+a, Backspace before typing.
+3. Type name, then the body (mention `<@id>` turns into a chip; line break = shift+Enter). Press Enter in the message box right after the screenshot check, without clicking elsewhere first.
+4. The tab URL becomes `.../channels/<guild_id>/<channel_id>/threads/<thread_id>`; save `https://discord.com/channels/<guild_id>/<thread_id>` (rule 7).
 
 ## Question post
 Open `DISCORD_QUESTION_CHANNEL`, type `<PO_MENTIONS> มี comment <comment link>`, press Enter, verify.
@@ -24,4 +25,4 @@ Open `DISCORD_QUESTION_CHANNEL`, type `<PO_MENTIONS> มี comment <comment lin
 ## Passed reply
 Open the thread link from the ticket's `Discord Thread` cell, type `Passed`, press Enter, verify the reply is in that thread.
 
-Status: the browser steps are not yet proven live for the Forum **New Post** form. Watch the first real run and correct this file where the page differs.
+Status: "Create thread" proven live 2026-12-14 (PYR-908). Correct this file where the page differs.
