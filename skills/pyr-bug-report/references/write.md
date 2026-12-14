@@ -3,7 +3,7 @@
 Read at Steps 3, 5 and 6. Every write is read back once.
 
 ## Bug fields (Step 3)
-Search the story's links first: a bug for this case already exists → stop and show it (one bug per case). Otherwise Helix `create-bug-workflow` (its confirm-before-create still applies), **Description empty**: fill only title, Priority, Sprint, Parent and the link; evidence lives in Qase.
+Search the story's links first: a bug for this case already exists → stop and show it (one bug per case). Otherwise Helix `create-bug-workflow` (its confirm-before-create still applies), **Description empty**: fill only title, Priority, Sprint, Parent, the link, and the required Root cause and Web browser fields below; evidence lives in Qase.
 - **Title** = `[<Project>][<Area>][<Feature>] <what is wrong>`. `<Project>` = `NCBS` (or `UCBS` for the UCBS site); then 1-2 brackets outer to inner as the Qase suite / ticket names them (`[Admin][User Management]`, `[Security/Auth]`, `[Credits and Grades]`, `[Register][Learner]`). No space between brackets, one space before the text: one line of the wrong behaviour in Thai (ticket terms, UI labels in quotes, error codes exact). E.g. `[NCBS][Admin][User Management] ระบบไม่สามารถค้นหาข้อมูลด้วย 'ชื่อผู้ใช้งาน' ได้`, `[NCBS][Security/Auth] Register Learner ไม่ได้ API sign-up ตอบกลับ 500 Internal Server Error`. No `Bug:` / `[Bug]`, no ticket key, no expected sentence.
 - **Sprint** = the card's sprint if active, else the board's active sprint; unclear → ask.
 - **Parent** = best-fit epic (default the card's epic); unsure → ask.

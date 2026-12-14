@@ -14,7 +14,7 @@ metadata:
 
 1. **Intake (per bug):** story, Qase run id, failed case (Test Title), seen vs Expected, the case's Drive mp4 link. Missing → ask one line each; no case or no video → never open from a guess. Judge "wrong" by the ticket and the TC's Expected only, never the prototype.
 2. **Priority first:** propose Low / Medium / High / Highest from the impact; the user may correct it. Priority decides link, Qase status and story status (step 4).
-3. **Create the bug** per [references/write.md](references/write.md) "Bug fields": earlier bug for the case → stop; Description empty; title, Sprint, Parent, link.
+3. **Create the bug** per [references/write.md](references/write.md) "Bug fields": earlier bug for the case → stop; Description empty; title, Sprint, Parent, Root cause, Web browser, link.
 4. **Rules by Priority:**
 
 | Priority | Link (bug → story) | Qase status | Actual result in Qase | Story |

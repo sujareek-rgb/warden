@@ -11,20 +11,21 @@ metadata:
 
 # /pyr-close-thread — Close our Discord thread after the reviewer's reply
 
-`/pyr-close-thread 783`: close the review thread of PYR-783 **only if a reviewer has already answered it** with `Passed`, `Approved` or `Reviewed`. We post nothing in the thread; the closing words are the reviewer's comments. Discord goes through the browser exactly as in [tc-pyr discord-browser.md](../tc-pyr/references/discord-browser.md) (rules 1-4, 7, 9): new tab, read back after the write. No webhook, bot token or Discord MCP. The Tracking sheet is read only.
+`/pyr-close-thread 783`: close the review thread of PYR-783 **only if a reviewer has already answered it** with `Passed`, `Approved` or `Reviewed`. We post nothing in the thread; the closing words are the reviewer's comments. Discord goes through the browser exactly as in [tc-pyr discord-browser.md](../tc-pyr/references/discord-browser.md) (rules 2-4, 7, 9): new tab, read back after the write. Closing is not a post: rules 1 and 5 do not apply, so do not ask. No webhook, bot token or Discord MCP. The Tracking sheet is read only.
 
 1. **Find the thread:** `Discord Thread` cell of the ticket's row on the `Summary` tab of the Tracking sheet. Empty or no row → stop and say so; never search for or close a thread by title alone.
 2. **Check it is ours:** open the thread in a new tab. The name must be `PYR-xxx …` and the starter message must be from the user's own account. Another person's thread → stop; never close it.
-3. **Read the comments** (page text). Look for a comment from someone **other than the user** that contains `Passed`, `Approved` or `Reviewed` as a whole word (any case). The word may stand alone, be combined (`Reviewed passed`), or sit on the last line of a longer comment such as a list of TC fixes; read the whole comment, not only its first line. Show the word, who wrote it and when.
+3. **Already closed / archived** (the thread page shows it) → say so with the link and stop; do nothing else.
+4. **Read the comments** (page text). Look for a comment from someone **other than the user** that contains `Passed`, `Approved` or `Reviewed` as a whole word (any case). The word may stand alone, be combined (`Reviewed passed`), or sit on the last line of a longer comment such as a list of TC fixes; read the whole comment, not only its first line. Show the word, who wrote it and when.
    - Found → go on. More than one → use the latest.
    - A negation next to the word (`not passed`, `ไม่ผ่าน`, `ยังไม่ approved`) or `Failed` / `Rejected` in the same comment → do not close; show the comment and ask the user.
    - Not found → stop: `ยังไม่มีคอมเมนต์ Passed / Approved / Reviewed ในเธรด`, close nothing. The user's own comments and bot messages never count.
-4. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
-5. Report: reviewer, word, thread link, closed or not.
+5. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
+6. Report: reviewer, word, thread link, closed or not.
 
 ## Rules
 - MUST close only a thread that is ours, is in the Tracking sheet, and holds a reviewer's `Passed` / `Approved` / `Reviewed` comment.
-- MUST NOT close when step 2 or 3 fails; every check passes → close without asking.
+- MUST NOT close when step 2, 3 or 4 fails; every check passes → close without asking.
 - Only write: the close. No reply, no sheet, Jira or Qase write.
 
 ## Language
