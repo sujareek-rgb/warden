@@ -11,19 +11,19 @@ metadata:
 
 # /pyr-close-thread — Close our Discord thread after the reviewer's reply
 
-`/pyr-close-thread 783`: close the review thread of PYR-783 **only if a reviewer has already answered it** with `Passed`, `Approved` or `Reviewed`. We post nothing in the thread; the closing words are the reviewer's comments. Discord goes through the browser exactly as in [tc-pyr discord-browser.md](../tc-pyr/references/discord-browser.md) (rules 1-4, 7, 9): new tab, asked right before the write, read back after. No webhook, bot token or Discord MCP. The Tracking sheet is read only.
+`/pyr-close-thread 783`: close the review thread of PYR-783 **only if a reviewer has already answered it** with `Passed`, `Approved` or `Reviewed`. We post nothing in the thread; the closing words are the reviewer's comments. Discord goes through the browser exactly as in [tc-pyr discord-browser.md](../tc-pyr/references/discord-browser.md) (rules 1-4, 7, 9): new tab, read back after the write. No webhook, bot token or Discord MCP. The Tracking sheet is read only.
 
 1. **Find the thread:** `Discord Thread` cell of the ticket's row on the `Summary` tab of the Tracking sheet. Empty or no row → stop and say so; never search for or close a thread by title alone.
 2. **Check it is ours:** open the thread in a new tab. The name must be `PYR-xxx …` and the starter message must be from the user's own account. Another person's thread → stop; never close it.
 3. **Read the comments** (page text). Look for a comment from someone **other than the user** whose text is `Passed`, `Approved` or `Reviewed` (any case, may carry a mention or a few words around it). Show the word, who wrote it and when.
    - Found → go on. More than one → use the latest.
    - Not found → stop: `ยังไม่มีคอมเมนต์ Passed / Approved / Reviewed ในเธรด`, close nothing. The user's own comments and bot messages never count.
-4. **Close:** show the thread link and the reviewer's word, ask `ปิดเธรดนี้ไหม? (ใช่ / ไม่)`. Only a clear `ใช่` closes it: use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
+4. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
 5. Report: reviewer, word, thread link, closed or not.
 
 ## Rules
 - MUST close only a thread that is ours, is in the Tracking sheet, and holds a reviewer's `Passed` / `Approved` / `Reviewed` comment.
-- MUST ask before closing; `ไม่` or no answer → do nothing.
+- MUST NOT close when step 2 or 3 fails; every check passes → close without asking.
 - Only write: the close. No reply, no sheet, Jira or Qase write.
 
 ## Language
