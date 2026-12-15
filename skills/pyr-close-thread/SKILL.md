@@ -21,7 +21,7 @@ metadata:
    - A negation next to the word (`not passed`, `ไม่ผ่าน`, `ยังไม่ approved`) or `Failed` / `Rejected` in the same comment → do not close; show the comment and ask the user.
    - Not found → stop: `ยังไม่มีคอมเมนต์ Passed / Approved / Reviewed ในเธรด`, close nothing. The user's own comments and bot messages never count.
 5. **Close:** one reviewer word is enough, close right away without asking (the user's `/pyr-close-thread` is the request; a closed thread can be reopened). Use the thread menu to close / archive it, then read the page back: the thread shows closed / archived. Menu item not found or still open → say which step; do not retry blindly.
-6. Report: reviewer, word, thread link, closed or not.
+6. Report (only when steps 2-3 did not skip the thread): reviewer, word, thread link, closed or not.
 
 ## Rules
 - MUST close only a thread that is ours, is in the Tracking sheet, and holds a reviewer's `Passed` / `Approved` / `Reviewed` comment.
