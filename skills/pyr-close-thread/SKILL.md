@@ -29,6 +29,13 @@ metadata:
 - Only write: the close. No reply, no sheet, Jira or Qase write.
 - **Lean reads (tokens only; never skip a check):** on `Summary` read the `Ticket No.` column, then only that ticket's row; one page-text read of the thread for steps 2-4 and one after closing; screenshots only when a menu item is not found.
 
+## QA closing
+Follow Helix `references/qa-closing-shared.md`, plus:
+- [ ] Thread link from the ticket's `Discord Thread` cell on `Summary`; name `PYR-xxx …`; starter message from the user's account.
+- [ ] Not ours or already closed → skipped silently; nothing closed, nothing posted.
+- [ ] Closing word from a reviewer (not the user, not a bot): `Passed` / `Approved` / `Reviewed` as a whole word, no negation, latest one used.
+- [ ] Only the close was written (no reply, sheet, Jira or Qase write); the page read back shows closed / archived.
+
 ## Language
 Chat in Thai.
 
