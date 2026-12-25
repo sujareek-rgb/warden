@@ -22,7 +22,7 @@ metadata:
 |---|---|---|
 | `/tc-pyr 783` or `PYR-783` | **create** (Step 2) | [pyr.md](references/pyr.md); [sheet-format.md](references/sheet-format.md) at step 8; [signoff.md](references/signoff.md) at steps 9-11 |
 | `/tc-pyr 783 update` or `updateTCSheet` | **update** (Step 3) | pyr.md; sheet-format.md at step 3 |
-| `/tc-pyr 783 review` | **review** (Step 2b) | pyr.md + [review.md](references/review.md); sheet-format.md if fixes; signoff.md at step 5 |
+| `/tc-pyr 783 review` | **review** (Step 2b) | pyr.md + [review.md](references/review.md); sheet-format.md if fixes; signoff.md at step 6 |
 | `/tc-pyr 783 run` | **run** | [execute.md](references/execute.md); pyr.md only for its "Definition of done" if needed |
 | Number missing | — | Ask one line: `PYR-?` |
 | Another project's key | — | Refuse in one line (OLS → `tc-ols`) |
@@ -52,19 +52,20 @@ Open a reference only when its step comes. The profile's rules override generic 
 
 1. Announce: `Using **tc-pyr** → PYR-783 · review.`
 2. Load the TCs (Qase suite / Drive sheet) and the ticket (AC/EC, rules, "ไม่อยู่ใน ticket นี้:"). The prototype is not opened.
-3. Run Helix `tc-review-workflow` with review.md.
-4. Report Good vs Need Improve in chat, short, findings quoted, questions labelled. Nothing written yet.
-5. **Sign-off gate (always).** One HTML gate, one question:
+3. **Start reply:** before reviewing, reply exactly `Reviewing` in the existing Discord thread (discord-browser.md "Reviewing reply"), asked right before posting, once per run. Empty `Discord Thread` cell or thread cannot be opened → no new thread, say so, go on.
+4. Run Helix `tc-review-workflow` with review.md.
+5. Report Good vs Need Improve in chat, short, findings quoted, questions labelled. Nothing written yet.
+6. **Sign-off gate (always).** One HTML gate, one question:
    - the **fix proposal**, only if TCs can fix a finding: changed / added / removed rows marked with their finding; PO findings listed, not changed;
    - the **sign-off actions**: Summary column F, Jira `TC Status`, the exact Discord reply: `Reviewed` when fixes are applied, else `Passed` (signoff.md "Review sign-off").
    Ask once: `Approve / แก้ไข?`
    - **Approve** → in order, stopping at the first failure and saying which: (a) fixes → Step 3 for all four places, sheet per sheet-format.md (whole sheet re-applied, added rows like template rows, K and M never written); (b) column F = `QA-REVIEWED`; (c) Jira `TC Status` = `QA-REVIEWED`; (d) the reply (`Reviewed` after fixes, else `Passed`) in the existing thread, asked right before. Do not ask for Approve again.
    - **แก้ไข** → change, regenerate, ask again. No approval = no write, no post.
-6. Report: what was updated, column F, `TC Status`, the `Reviewed` / `Passed` reply link, open PO questions.
+7. Report: what was updated, column F, `TC Status`, the `Reviewing` / `Reviewed` / `Passed` reply link, open PO questions.
 
 ## Step 3 — Update (full sync, always all four)
 
-Show the changed TCs in the same HTML gate (changed / added / removed marked) and wait for **Approve** (an Approve from review step 5 counts; never ask twice). Then in order, no skipping:
+Show the changed TCs in the same HTML gate (changed / added / removed marked) and wait for **Approve** (an Approve from review step 6 counts; never ask twice). Then in order, no skipping:
 
 1. **Qase TCs** — change / add / remove in place (same ids; reorder by overwriting slots).
 2. **Test plan** — re-sync cases and title; verify count.

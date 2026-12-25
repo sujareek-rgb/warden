@@ -1,6 +1,6 @@
 # Sign-offs (PYR): Jira web link, Discord, question comment
 
-Read only at create steps 9-11 and review step 5. Every Discord post goes through the browser ([discord-browser.md](discord-browser.md)), is asked about right before sending (its rule 1: a gate Approve never covers a post) and is never sent twice for one ticket in one run. Browser not reachable → do the Jira / sheet steps, give the Discord text as ready-to-paste and say so; never another route. A missing `Config` key → ask once, never guess.
+Read only at create steps 9-11 and review step 6. Every Discord post goes through the browser ([discord-browser.md](discord-browser.md)), is asked about right before sending (its rule 1: a gate Approve never covers a post) and is never sent twice for one ticket in one run (the start `Reviewing` reply and the final `Reviewed` / `Passed` reply are two different posts). Browser not reachable → do the Jira / sheet steps, give the Discord text as ready-to-paste and say so; never another route. A missing `Config` key → ask once, never guess.
 
 ## Jira web link (create step 9)
 After the Drive sheet and tracking row exist, before the create sign-off. Link **every TC file of the ticket** (the TC sheet(s) in its Drive subfolder `PYR-xxx`) to the Jira card as a **Web link**.
@@ -42,7 +42,7 @@ Only if open PO questions remain after the create sign-off; none → skip silent
    One sentence per bullet, only the ask; no quotes, background or option lists; only the PO mentioned; no secrets. Comment link = `<Jira site>/browse/PYR-xxx?focusedCommentId=<id>` (must contain the new id). Then, asked right before, post in `DISCORD_QUESTION_CHANNEL`: `<PO_MENTIONS> มี comment <comment link>`.
 4. Post once per run (Jira comment and Discord message). Jira comment fails → no Discord post; say which step failed.
 
-## Review sign-off (review step 5)
+## Review sign-off (review step 6)
 After Approve (and after the four-place update when there were fixes). Steps 1 and 2 always run. There is no PO post in this sign-off.
 
 1. **Summary column F** of the row whose `Ticket No.` is `PYR-xxx` = `QA-REVIEWED`. Only that cell; column G stays.

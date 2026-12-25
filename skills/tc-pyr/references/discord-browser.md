@@ -22,6 +22,9 @@ Every Discord write of `tc-pyr` (create thread, question post, `Reviewed` / `Pas
 ## Question post
 Open `DISCORD_QUESTION_CHANNEL`, type `<PO_MENTIONS> มี comment <comment link>`, press Enter, verify.
 
+## Reviewing reply
+At review start. Open the thread link from the ticket's `Discord Thread` cell, type exactly `Reviewing`, press Enter, verify it is in that thread. Posted once per run; the later `Reviewed` / `Passed` reply is a separate post.
+
 ## Review reply
 Open the thread link from the ticket's `Discord Thread` cell, type the approved word (`Reviewed` after fixes, else `Passed`; signoff.md "Review sign-off"), press Enter, verify the reply is in that thread.
 
